@@ -1,0 +1,18 @@
+services:
+  beacon:
+    build: .
+    container_name: beacon
+    restart: unless-stopped
+    # host 网络：设备 MAC 识别需要读宿主机 ARP 表，也方便连本机 mihomo
+    network_mode: host
+    environment:
+      BEACON_PORT: "3031"
+      BEACON_RETENTION_DAYS: "30"
+      BEACON_MAX_ROWS: "500000"
+      BEACON_MAX_DB_MB: "200"
+      BEACON_DHCP_LEASES: "/host-tmp/dhcp.leases"
+    volumes:
+      - ./data:/data
+      # DHCP 租约（设备主机名）：挂整个 /tmp 目录（只读），不要只挂单个文件——
+      # dnsmasq 原子替换 dhcp.leases 后单文件 bind mount 会钉住旧 inode 读到空/旧内容
+      - /tmp:/host-tmp:ro
