@@ -11,7 +11,7 @@ Beacon 的 OpenWrt / ImmortalWrt LuCI 插件版本跟随 Beacon 0.8.43。
 
 ## 安装
 
-把 ipk 上传路由器后：`opkg install luci-app-beacon_0.8.43-2_all.ipk`
+把 ipk 上传路由器后：`opkg install luci-app-beacon_0.8.43-3_all.ipk`
 或 LuCI「系统 → 软件包 → 上传软件包」。
 
 安装前先在 LuCI 软件包页点「更新列表」，否则 python3 依赖可能找不到。
