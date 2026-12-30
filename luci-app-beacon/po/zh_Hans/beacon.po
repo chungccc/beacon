@@ -1,0 +1,35 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: zh_Hans\n"
+
+msgid "Beacon"
+msgstr "Beacon"
+
+msgid "Self-hosted mihomo traffic history statistics. Controller settings are in the Beacon panel itself."
+msgstr "自托管的 mihomo 代理流量历史统计。控制器配置在 Beacon 面板自己的设置里。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Port"
+msgstr "端口"
+
+msgid "Status"
+msgstr "运行状态"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Panel"
+msgstr "面板"
+
+msgid "Open Beacon panel"
+msgstr "打开 Beacon 面板"
+
+msgid "Settings applied. Beacon restarts automatically."
+msgstr "设置已应用，Beacon 会自动重启。"

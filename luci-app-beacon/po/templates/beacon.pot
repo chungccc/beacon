@@ -1,0 +1,35 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Beacon"
+msgstr ""
+
+msgid "Self-hosted mihomo traffic history statistics. Controller settings are in the Beacon panel itself."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Enable"
+msgstr ""
+
+msgid "Port"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Panel"
+msgstr ""
+
+msgid "Open Beacon panel"
+msgstr ""
+
+msgid "Settings applied. Beacon restarts automatically."
+msgstr ""

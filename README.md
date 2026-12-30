@@ -177,6 +177,19 @@ http://<Beacon 所在设备地址>:3031
 
 保存后，Beacon 会开始采集连接数据。可用 `docker compose ps` 和 `docker compose logs --tail=100 beacon` 确认运行与连接状态，在实时模式能看到数据即部署成功；历史排行需要积累一段时间后才会逐渐完整，初次没有历史数据属正常。
 
+## LuCI 插件安装（OpenWrt / ImmortalWrt）
+
+路由器没有 Docker 时，可以装 LuCI 插件版，功能和 Docker 版相同。两种方式二选一，不要同时运行采集，否则历史会重复记录。
+
+1. 从 GitHub Release 下载 `luci-app-beacon_<版本>_all.ipk`。
+2. 打开 LuCI「系统 → 软件包」，先点「更新列表」等它跑完，再点「上传软件包」选择 ipk 安装（会自动安装 python3 依赖，需要路由器能联网下载）。
+3. 刷新 LuCI，在「服务」菜单打开 Beacon 设置页，确认启用、端口默认 3031，点「打开面板」。
+4. 面板也可以直接用 `http://<路由器地址>:3031` 打开，首次在设置中填写 mihomo 控制器地址与密钥。
+
+插件数据保存在路由器内部存储 `/etc/beacon/data`。从 Docker 版迁移时，先停止两边的 Beacon，再把 Docker 版数据目录里的 `beacon.db` 和 `settings.json` 复制到 `/etc/beacon/data/`，启动插件即可，历史和设置都会保留。
+
+插件源码在仓库 `luci-app-beacon/` 目录。
+
 ## 配置
 
 常用环境变量如下：

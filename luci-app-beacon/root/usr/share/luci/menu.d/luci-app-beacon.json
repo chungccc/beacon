@@ -1,0 +1,8 @@
+{
+	"admin/services/beacon": {
+		"title": "Beacon",
+		"order": 60,
+		"action": { "type": "view", "path": "beacon/settings" },
+		"depends": { "acl": [ "luci-app-beacon" ], "uci": { "beacon": true } }
+	}
+}

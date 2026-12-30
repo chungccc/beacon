@@ -1,0 +1,12 @@
+{
+	"luci-app-beacon": {
+		"description": "Grant access to Beacon settings",
+		"read": {
+			"uci": [ "beacon" ],
+			"ubus": { "service": [ "list" ] }
+		},
+		"write": {
+			"uci": [ "beacon" ]
+		}
+	}
+}
