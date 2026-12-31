@@ -33,3 +33,21 @@ msgstr ""
 
 msgid "Settings applied. Beacon restarts automatically."
 msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Uptime"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Checking…"
+msgstr ""
+
+msgid "New version available:"
+msgstr ""
+
+msgid "Up to date"
+msgstr ""

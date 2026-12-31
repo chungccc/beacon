@@ -21,7 +21,8 @@ FLUSH_SEC = float(os.environ.get("BEACON_FLUSH_SEC", "10"))
 WS_ENABLED = os.environ.get("BEACON_WS", "1") != "0"
 WS_BACKOFF_MAX = float(os.environ.get("BEACON_WS_BACKOFF_MAX", "60"))
 WS_MAX_FRAME = 64 * 1024 * 1024
-VERSION = "0.8.43"
+VERSION = "0.8.45"
+_PROCESS_START = time.time()
 DEFAULT_DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
 # 核心运行时间只认后端核心本身：mihomo API 字段、本机核心进程启动时刻，
 # 或 Beacon 亲眼看到累计流量清零的重启时刻。
@@ -1828,9 +1829,16 @@ def live_rules(rules_data, providers_data):
                       "ruleCount": int(info.get("ruleCount") or 0),
                       "updatedAt": info.get("updatedAt") or "",
                       "vehicleType": info.get("vehicleType") or ""})
+    def _hit(r):
+        extra = r.get("extra") if isinstance(r.get("extra"), dict) else {}
+        try:
+            return int(extra.get("hitCount") or r.get("hitCount") or 0)
+        except Exception:
+            return 0
     return {"count": len(rules), "providers": provs,
             "rules": [{"type": r.get("type") or "", "payload": r.get("payload") or "",
-                       "proxy": r.get("proxy") or ""} for r in rules[:500]]}
+                       "proxy": r.get("proxy") or "", "hitCount": _hit(r)}
+                      for r in rules]}
 
 def live_payload(full=False):
     """实时快照立即返回：只读采集线程发布的内存快照与 API 缓存。
@@ -3388,9 +3396,10 @@ WORLD_ETAG = '"' + hashlib.sha256((VERSION + "\0world").encode()).hexdigest() + 
 class H(BaseHTTPRequestHandler):
     timeout = 15  # socket 超时保护，慢/半开连接不无限占线程
     def log_message(self, *a): pass
-    def send_json(self, obj, code=200):
+    def send_json(self, obj, code=200, cors=False):
         body = json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code)
+        if cors: self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
@@ -3474,7 +3483,7 @@ class H(BaseHTTPRequestHandler):
             c = db()
             try: rows_n = c.execute("SELECT COUNT(*) FROM hourly").fetchone()[0]
             finally: c.close()
-            self.send_json({**_status, "version": VERSION,
+            self.send_json({**_status, "version": VERSION, "uptime_sec": max(0, int(time.time() - _PROCESS_START)),
                             "mihomo_url": s["mihomo_url"], "has_secret": bool(s["secret"]), "configured": connection_configured(), "data_path": os.path.abspath(DATA), "db_path": os.path.abspath(DB),
                             "db_bytes": size, "db_rows": rows_n,
                             "retention_days": s["retention_days"],
@@ -3487,7 +3496,7 @@ class H(BaseHTTPRequestHandler):
                             "group_categories": s["group_categories"], "group_category_tab": s["group_category_tab"],
                             "delay_thresholds": s["delay_thresholds"], "language": s["language"],
                             "mobile_default_mode": s["mobile_default_mode"],
-                            "node_display": s["node_display"], "delay_test": s["delay_test"]})
+                            "node_display": s["node_display"], "delay_test": s["delay_test"]}, cors=True)
         elif u.path == "/api/data/export":
             body = export_data_bytes()
             self.send_response(200)

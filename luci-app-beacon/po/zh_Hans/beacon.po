@@ -33,3 +33,21 @@ msgstr "打开 Beacon 面板"
 
 msgid "Settings applied. Beacon restarts automatically."
 msgstr "设置已应用，Beacon 会自动重启。"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Uptime"
+msgstr "运行时间"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Checking…"
+msgstr "检查中…"
+
+msgid "New version available:"
+msgstr "有新版本："
+
+msgid "Up to date"
+msgstr "已是最新版"

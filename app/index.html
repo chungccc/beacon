@@ -1647,6 +1647,32 @@ body[data-global-mode="live"] #reportBtn{display:none!important}
  .report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .report-top{grid-template-columns:1fr 1fr}
 }
+
+.rules-head{flex-wrap:nowrap;gap:10px}
+.rules-head .spacer{flex:1;min-width:8px}
+.rules-tab-btn.on{background:#2b3644;color:#fff;border-color:#2b3644;font-weight:700;opacity:1}
+.rules-search{width:150px;height:32px;border-radius:999px;border:1px solid rgba(180,192,205,.55);background:transparent;color:#2b3644;padding:0 14px;font-size:12.5px;outline:none;box-sizing:border-box}
+.rules-sort{height:32px;border-radius:999px;border:1px solid rgba(180,192,205,.55);background:transparent;color:#5b6a78;padding:0 10px;font-size:12.5px;cursor:pointer;outline:none}
+.rules-status{text-align:right;color:#8a97a5;font-size:12.5px;min-height:18px;margin-top:6px}
+body.m-night .rules-search,body.m-night .rules-sort{color:#dbe4ef;border-color:#39434f;background:transparent}
+body.m-night .rules-tab-btn.on{background:#e8eef5;color:#1c2733;border-color:#e8eef5}
+.rule-cards{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.rule-card{border:1px solid #e8edf2;border-radius:16px;padding:13px 16px;background:#f7f9fc}
+.rule-row1{display:flex;align-items:center;gap:12px;min-width:0}
+.rule-seq{color:#9aa7b4;width:28px;text-align:right;flex:none;font-size:13px}
+.rule-badge{border-radius:999px;padding:3px 11px;font-size:12px;font-weight:650;flex:none;white-space:nowrap}
+.rule-name{font-weight:700;color:#2b3644;font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rule-name small{color:#9aa7b4;font-weight:400;font-size:12px;margin-left:6px}
+.rule-exit{display:flex;align-items:center;gap:5px;font-size:13.5px;color:#2b3644;flex:none;max-width:46%;white-space:nowrap;overflow:hidden}
+.rule-exit .gicon{width:20px;height:20px;border-radius:6px;object-fit:cover}
+.rule-exit .sep{color:#9aa7b4}
+.rule-row2{display:flex;align-items:center;gap:14px;margin-top:10px;padding-left:40px;color:#8a97a5;font-size:12.5px}
+.rule-share{display:inline-block;width:140px;height:6px;background:#e5eaf0;border-radius:3px;overflow:hidden;flex:none}
+.rule-share i{display:block;height:100%;background:#10b981;border-radius:3px}
+.rule-row2 .spacer{flex:1}
+.map-note{color:#8a97a5;font-size:12px;margin-top:10px;text-align:left}
+.help-en{display:none}body.lang-en .help-en{display:block}body.lang-en .help-zh{display:none}
+@media(max-width:700px){.rule-exit{max-width:38%}.rule-share{width:80px}.rule-row2{padding-left:0;flex-wrap:wrap}.rule-badge{padding:3px 8px}.rules-head{flex-wrap:wrap;gap:8px}.rules-head .spacer{display:none}.rules-search{order:10;flex:1 1 100%;width:100%}.rules-head .tool-btn,.rules-sort{padding:0 10px;font-size:12px}}
 </style></head><body>
 <div id="pullRefresh">下拉刷新</div><div id="offlineBar">已离线，显示上次数据</div>
 <header><div><h1><img class="brand-icon" src="/favicon.svg" alt=""><span id="pageTitle">Beacon</span><button type="button" id="mobileModeDot" class="hist" title="点击切换历史/实时" aria-label="历史模式，点击切换实时"></button></h1></div>
@@ -1661,10 +1687,9 @@ body[data-global-mode="live"] #reportBtn{display:none!important}
 <div class="main-card" id="cardTotal"><div><div class="lab" id="labTotal"><span class="periodLab">24小时</span>总计</div><div class="big" id="ovTotal">--</div></div><div><div class="meta" id="ovMeta"></div><div class="ratio"><i id="ovRatio" style="width:0%"></i></div></div></div>
 </div>
 <div class="card" id="trendCard"><div class="card-head"><span class="card-title-wrap"><span class="card-title" id="trendTitle">趋势</span><span class="badge hist mode-badge" data-modebadge="trend">历史</span></span><span class="head-actions">
-<button type="button" class="tool-btn" id="rulesBtn" data-micon="R" title="规则">规则</button><button type="button" class="tool-btn" id="providerBtn" data-micon="P" title="供应商">供应商</button><button type="button" class="tool-btn" id="logBtn" data-micon="L" title="连接与日志">连接与日志</button><span id="proxyModeDesktopSlot"><span class="mode-picker" id="proxyModePicker"><button type="button" class="tool-btn" id="proxyModeBtn">RULE ▾</button><span class="mode-menu" id="proxyModeMenu"><button type="button" data-pmode="rule">RULE</button><button type="button" data-pmode="global">GLOBAL</button><button type="button" data-pmode="direct">DIRECT</button></span></span></span>
+<button type="button" class="tool-btn" id="allGroupsBtn" style="display:none" title="全部策略组">策略组</button><button type="button" class="tool-btn" id="rulesBtn" data-micon="R" title="规则">规则</button><button type="button" class="tool-btn" id="providerBtn" data-micon="P" title="供应商">供应商</button><button type="button" class="tool-btn" id="logBtn" data-micon="L" title="连接与日志">连接与日志</button><span id="proxyModeDesktopSlot"><span class="mode-picker" id="proxyModePicker"><button type="button" class="tool-btn" id="proxyModeBtn">RULE ▾</button><span class="mode-menu" id="proxyModeMenu"><button type="button" data-pmode="rule">RULE</button><button type="button" data-pmode="global">GLOBAL</button><button type="button" data-pmode="direct">DIRECT</button></span></span></span>
 <span data-modeseg="trend"></span><span data-routeseg="trend"></span><span data-timepicker="trend"></span>
 <button type="button" class="clear-btn" data-micon="↻" title="清空" data-clear="trend" style="display:none">清空</button>
-<button type="button" class="all-groups-btn" id="allGroupsBtn" style="display:none" title="全部策略组" aria-label="全部策略组"><span class="nine-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
 </span></div>
 <div class="cal-panel" data-calpanel="trend"></div>
 <canvas id="trend" width="1060" height="240"></canvas><div id="rateHeat"></div>
@@ -1677,13 +1702,13 @@ body[data-global-mode="live"] #reportBtn{display:none!important}
 <div class="cal-panel" data-calpanel="map"></div>
 <div class="map-layout"><div id="mapWrap"></div>
 <div class="region-side"><div class="list-head" style="grid-template-columns:1fr 92px"><span>名称</span><span>总流量</span></div>
-<div class="region-list" id="rows-region"></div></div></div></div></section>
+<div class="region-list" id="rows-region"></div></div></div><div class="map-note">地区优先按目标 IP 判断；无 IP 时代理按节点名兜底、直连归中国大陆</div></div></section>
 <section data-row="pair1"><div class="pair-row" id="pair1"></div></section>
 <section data-row="pair2"><div class="pair-row" id="pair2"></div></section>
 <section data-row="provider" id="providerMobileSection"><div class="card provider-mobile-card"><div id="providerMobileList" class="provider-mobile-list"></div></div></section>
 </main>
 <div class="pop-overlay" id="popOverlay"><div class="pop-panel" id="popPanel"></div></div>
-<footer>Beacon · 代理流量历史 · 自动清理 · <a href='https://github.com/chungccc/beacon' target='_blank' rel='noopener'>GitHub</a> · <a href='https://db-ip.com'>IP Geolocation by DB-IP</a> · 地图轮廓 Natural Earth</footer>
+<footer>Beacon · 代理流量历史 · 自动清理 · <a href='https://github.com/chungccc/beacon' target='_blank' rel='noopener'>GitHub</a></footer>
 
 <div class="report-overlay" id="reportOverlay" aria-hidden="true"><div class="report-panel">
 <div class="report-head"><h2 id="reportTitle">昨天 · 历史报告</h2>
@@ -1769,11 +1794,11 @@ body[data-global-mode="live"] #reportBtn{display:none!important}
 <div class="layout-item"><span>策略组 / 节点</span><span class="layout-actions"><button id="swapPair1" type="button">左右交换</button></span></div>
 <div class="layout-item"><span>主域名 / 设备</span><span class="layout-actions"><button id="swapPair2" type="button">左右交换</button></span></div>
 <div class="savebar"><button class="save" onclick="save()">保存</button></div><div id="msg5"></div></div>
-<div id="pane-help" class="help" style="display:none">
+<div id="pane-help" class="help" style="display:none"><div class="help-zh">
 <h3>快速上手</h3><ul>
 <li><b>历史模式</b>是主要功能：关掉页面也继续统计，适合看一天、一周用了多少流量。</li>
 <li><b>实时模式</b>看现在：当前连接、速率、正在用哪个节点。</li>
-<li>点右上角徽章切换历史/实时；点单张卡的徽章，只切换那张卡。</li></ul>
+<li>点右上角徽章切换历史 / 实时；点单张卡的徽章，只切换那张卡。</li></ul>
 <h3>颜色怎么看</h3><ul>
 <li>橙色＝全部，蓝色＝代理，紫色＝直连。</li>
 <li>排行卡颜色越深，流量或连接数越多。</li>
@@ -1781,8 +1806,7 @@ body[data-global-mode="live"] #reportBtn{display:none!important}
 <h3>筛选与时间</h3><ul>
 <li>每张卡可以单独选时间和流量类型，互不影响。</li>
 <li>实时排行默认选「活动」，只看当前有连接的项目；历史模式没有「活动」。</li>
-<li>左侧三张卡跟随趋势卡的时间。箭头百分比是和上一个等长周期比，例如今天比昨天；数据不够时会写「数据不足」。</li></ul>
-<h3>热门</h3><ul>
+<li>左侧三张卡跟随趋势卡的时间。</li>
 <li>选 24 小时以内时，趋势下方显示热门策略组和热门节点，跟随所选时间。</li>
 <li>点任意热门卡，可以打开导图看流量去了哪里。</li></ul>
 <h3>超级导图（网页端）</h3><ul>
@@ -1806,7 +1830,45 @@ body[data-global-mode="live"] #reportBtn{display:none!important}
 <h3>外观与布局</h3><ul>
 <li>历史背景橙色、实时背景蓝色，可在「设置 → 外观」切换。</li>
 <li>卡片顺序在「设置 → 布局」调整，只影响历史模式。</li></ul>
-<p><b>署名</b><br>Beacon · 代理流量历史 · 自动清理 · <a href="https://github.com/chungccc/beacon" target="_blank" rel="noopener">GitHub</a> · <a href="https://db-ip.com">IP Geolocation by DB-IP</a> · 地图轮廓 Natural Earth</p><p id="helpVer"></p></div>
+<p><b>署名</b><br>Beacon · 代理流量历史 · 自动清理 · <a href="https://github.com/chungccc/beacon" target="_blank" rel="noopener">GitHub</a> · <a href="https://db-ip.com">IP Geolocation by DB-IP</a> · 地图轮廓 Natural Earth</p></div>
+<div class="help-en">
+<h3>Getting Started</h3><ul>
+<li><b>History</b> is the main mode: collection continues in the background even when the page is closed, so you can review how much traffic you used over a day or a week.</li>
+<li><b>Live</b> shows the present: current connections, speed, and which node is in use.</li>
+<li>Use the badge in the top-right corner to switch the whole page between History and Live, or tap a card's own badge to switch only that card.</li></ul>
+<h3>Reading the Colors</h3><ul>
+<li>Orange means all traffic, blue means proxy, and purple means direct.</li>
+<li>On ranking cards, a deeper color means more traffic or more connections.</li>
+<li>In the Live "Activity" strip, the middle row shows nodes sorted by traffic, each with its latency. The six node cards are compared against each other: the higher the latency, the deeper the color.</li></ul>
+<h3>Filters and Time Ranges</h3><ul>
+<li>Each card can have its own time range and traffic type; changing one does not affect the others.</li>
+<li>Live rankings default to "Active", showing only items with current connections. History mode has no "Active" option.</li>
+<li>The three cards on the left follow the time range of the trend card.</li>
+<li>When the range is 24 hours or less, hot groups and hot nodes appear below the trend, following the selected time range.</li>
+<li>Tap any hot card to open the map and see where the traffic went.</li></ul>
+<h3>Super Map (Web)</h3><ul>
+<li>Open it from "Super Map" in the header. Cards fall into seven categories — devices, domains, rules, groups, subgroups, nodes, and regions — each with its own color.</li>
+<li>Tap a card and it moves to the center, leaving only the cards connected to it. The moving dots show the direction of traffic. Tap an empty area to reset.</li>
+<li>Tap a legend item at the top to gather that category in the center; use the search box to find a card.</li>
+<li>In History you can view yesterday, the last 24 hours, or the last 7 days, and drag through time to play it back. In Live you see current connections.</li>
+<li>Card colors stay stable and change only with selection; they do not shift as traffic changes.</li></ul>
+<h3>Speed Tests</h3><ul>
+<li>Choose the method under Settings → Speed Test: core-controlled uses the test URL from your config, panel-controlled uses the URL you enter.</li>
+<li>Tap the latency number on a node card to run a test. Hover over it (or tap once on mobile) to see latency history. Group cards do not show latency history.</li>
+<li>Each provider card has a "Test" button that tests all of that provider's nodes at once.</li></ul>
+<h3>Data and Storage</h3><ul>
+<li>Collection runs continuously in the background and is summarized by the hour. Data is kept for 30 days by default; change this under Settings → Data.</li>
+<li>The newest data appears within about 40 seconds: up to 10 seconds to write to the database, plus the page's default 30-second refresh.</li>
+<li>The database has a size cap. When it is exceeded, the oldest data is cleaned up automatically, so it never grows without limit.</li>
+<li>Exported data does not include your secret key. Before restoring, a copy of the current data is kept automatically.</li></ul>
+<h3>How Regions Are Determined</h3><ul>
+<li>The region is determined from the target IP first. When that fails (for example with Fake-IP), proxy traffic falls back to keywords in the node name.</li>
+<li>Direct traffic that cannot be identified is counted as mainland China. The keywords rarely need changing; adjust them under Settings → Data if needed.</li></ul>
+<h3>Appearance and Layout</h3><ul>
+<li>History uses an orange background and Live a blue one; switch under Settings → Look.</li>
+<li>Card order is adjusted under Settings → Layout and affects History mode only.</li></ul>
+<p><b>Credits</b><br>Beacon · Proxy traffic history · Auto-clean · <a href="https://github.com/chungccc/beacon" target="_blank" rel="noopener">GitHub</a> · <a href="https://db-ip.com">IP Geolocation by DB-IP</a> · Map outlines by Natural Earth</p></div>
+<p id="helpVer"></p></div>
 <div id="pane-delay" style="display:none"><div class="delay-test-grid">
 <div class="row"><div><div class="lab">测速方式</div><div class="hint">核心控制：用配置里的地址。面板控制：用下面填的地址。两端同步。</div></div>
 <select class="dt-mode" aria-label="测速方式"><option value="core">核心控制</option><option value="panel">面板控制</option></select></div>
@@ -3330,13 +3392,13 @@ function renderProviderPop(){
   ${provs.length?`<div class="prov-layout"><div class="prov-list">${provs.map(p=>{
    const sub=p.subscription||{},used=(sub.upload||0)+(sub.download||0);
    const pct=sub.total?Math.min(100,used/sub.total*100):0;
-   const barColor=pct<70?"#1f9d55":pct<=80?"#f97316":"#d92d20"; // <70绿 70-80橙 >80红
+   const barColor=pct<70?"#1f9d55":pct<=80?"#f59e0b":"#d92d20"; // <70绿 70-80黄 >80红
    // 选中叠加+外框：流量与到期任一触发取最严重
-   // 流量<70绿 70-80橙 >80红；到期>7天绿 3-7天橙 <3天红；不限期绿
+   // 流量<70绿 70-80黄# f59e0b >80红；到期>5天绿 3-5天黄 <3天红；不限期绿；黄/红未选中常显
    const expDays=sub.expire?(sub.expire*1000-Date.now())/86400000:Infinity;
-   const sev=Math.max(pct>80?2:pct>=70?1:0,expDays<3?2:expDays<=7?1:0);
-   const selColor=["#1f9d55","#f97316","#d92d20"][sev];
-   const selStyle=p.name===selProvider
+   const sev=Math.max(pct>80?2:pct>=70?1:0,expDays<3?2:expDays<=5?1:0);
+   const selColor=["#1f9d55","#f59e0b","#d92d20"][sev];
+   const selStyle=(p.name===selProvider||sev>0)
     ?` style="border-color:${selColor};background:linear-gradient(160deg,${selColor}2b,${selColor}0d);box-shadow:inset 0 0 0 1px ${selColor}"`:"";
    return `<div class="prov-item ${p.name===selProvider?"sel":""}" data-prov="${esc(p.name)}"${selStyle}>
     <div class="pn">${esc(p.name)}</div>
@@ -3373,12 +3435,12 @@ let mobileProviderOpen="",providerMobileSig="";
 function providerCardHtml(p,expanded){
  const sub=p.subscription||{},used=(sub.upload||0)+(sub.download||0);
  const pct=sub.total?Math.min(100,used/sub.total*100):0;
- const barColor=pct<70?"#1f9d55":pct<=80?"#f97316":"#d92d20";
+ const barColor=pct<70?"#1f9d55":pct<=80?"#f59e0b":"#d92d20";
  const expDays=sub.expire?(sub.expire*1000-Date.now())/86400000:Infinity;
- const sev=Math.max(pct>80?2:pct>=70?1:0,expDays<3?2:expDays<=7?1:0);
- const selColor=["#1f9d55","#f97316","#d92d20"][sev];
+ const sev=Math.max(pct>80?2:pct>=70?1:0,expDays<3?2:expDays<=5?1:0);
+ const selColor=["#1f9d55","#f59e0b","#d92d20"][sev];
  const fmtExpire=t=>t?new Date(t*1000).toLocaleDateString():"不限期";
- const style=expanded?` style="border-color:${selColor};background:linear-gradient(160deg,${selColor}2b,${selColor}0d);box-shadow:inset 0 0 0 1px ${selColor}"`:"";
+ const style=(expanded||sev>0)?` style="border-color:${selColor};background:linear-gradient(160deg,${selColor}2b,${selColor}0d);box-shadow:inset 0 0 0 1px ${selColor}"`:"";
  return `<div class="prov-item ${expanded?"sel":""}" data-mobile-prov="${esc(p.name)}" role="button" tabindex="0" aria-expanded="${!!expanded}"${style}>
   <div class="pn">${esc(p.name)}</div>
   <div class="pm">节点 ${p.alive}/${p.total_nodes} · 到期 ${fmtExpire(sub.expire)}</div>
@@ -3434,26 +3496,61 @@ async function mobileProviderBulk(kind){
    if(r&&r.results)Object.entries(r.results).forEach(([n,d])=>{if(d)rememberDelay(n,d)})}
   showSwitchToast("供应商测速完成")}
  providerMobileSig="";pollLive(true)}
+let rulesTab="rules",rulesSort="config",rulesQuery="";
+function ruleBadgeColor(t){
+ const m={Domain:"#eef2ff|#4f46e5",DomainSuffix:"#eef2ff|#4f46e5",DomainKeyword:"#eef2ff|#4f46e5",DomainRegex:"#eef2ff|#4f46e5",GeoSite:"#eef2ff|#4f46e5",
+  IPCIDR:"#ecfeff|#0891b2",IPCIDR6:"#ecfeff|#0891b2",GeoIP:"#ecfeff|#0891b2",IPASN:"#ecfeff|#0891b2",IPSuffix:"#ecfeff|#0891b2",
+  RuleSet:"#ecfdf5|#059669",DomainMrsRule:"#ecfdf5|#059669",IpCidrMrsRule:"#ecfdf5|#059669",Match:"#fff7ed|#ea580c"};
+ const v=m[t]||"#f1f5f9|#64748b";const[bg,fg]=v.split("|");return`background:${bg};color:${fg}`}
+function ruleExitHtml(proxy){
+ if(!proxy)return"";
+ const parts=[proxy];let cur=liveGroupInfo(proxy),guard=0;
+ while(cur&&cur.now&&guard++<4){parts.push(cur.now);cur=liveGroupInfo(cur.now)}
+ return parts.map((n,i)=>`${i?'<span class="sep">›</span>':""}${iconHtml(n)}<span>${esc(n)}</span>`).join("")}
 function renderRulesPop(){
  popBackStack=[];$("popPanel").classList.remove("log-pop");
- const rules=(liveFull&&liveFull.rules)||{count:0,providers:[]};
- $("popPanel").innerHTML=`<div class="chain-head"><h2>规则</h2>
-  <span class="meta">共 ${rules.count} 条规则</span><span class="spacer"></span>
-  <button type="button" class="tool-btn" id="rulesUpdateAll">更新全部规则</button><span class="upd-status" id="rulesUpdStatus"></span>
-  <button type="button" class="tool-btn" id="popClose">关闭</button></div>
-  <div class="rules-list">${rules.providers.length?rules.providers.map(p=>`
-   <div class="rules-item"><div class="rt"><div class="pn">${esc(p.name)}</div>
-   <div class="pm">${p.ruleCount} 条 · ${esc(p.behavior)} ${esc(p.format)}<br>
-   最近更新 ${agoText(manualUpdated["rule|"+p.name]||p.updatedAt)}</div></div>
-   <button type="button" class="tool-btn" data-rule-update="${esc(p.name)}">更新</button></div>`).join("")
-   :'<div class="chain-empty">暂无规则集数据</div>'}</div>`;
+ const rules=(liveFull&&liveFull.rules)||{count:0,providers:[],rules:[]};
+ const list=rules.rules||[],provs=rules.providers||[];
+ const provByName={};provs.forEach(x=>provByName[x.name]=x);
+ const totalHits=list.reduce((a,r)=>a+(+r.hitCount||0),0);
+ const q=rulesQuery.trim().toLowerCase();
+ const hitOfRule=r=>+r.hitCount||0;
+ const hitOfProv=x=>{const r=list.find(y=>y.payload===x.name);return r?hitOfRule(r):0};
+ let shownRules=list.map((r,i)=>({...r,_seq:i+1,_hits:hitOfRule(r)}));
+ let shownProvs=provs.map((x,i)=>({...x,_seq:i+1,_hits:hitOfProv(x)}));
+ if(q){
+  shownRules=shownRules.filter(r=>[r.type,r.payload,r.proxy].some(v=>String(v||"").toLowerCase().includes(q)));
+  shownProvs=shownProvs.filter(x=>[x.name,x.behavior,x.format].some(v=>String(v||"").toLowerCase().includes(q)))}
+ if(rulesSort==="hits"){
+  shownRules.sort((a,b)=>b._hits-a._hits||a._seq-b._seq);
+  shownProvs.sort((a,b)=>b._hits-a._hits||a._seq-b._seq)}
+ const tabs=`<button type="button" class="tool-btn rules-tab-btn ${rulesTab==="rules"?"on":""}" data-rules-tab="rules">规则 ${rules.count}</button><button type="button" class="tool-btn rules-tab-btn ${rulesTab==="providers"?"on":""}" data-rules-tab="providers">规则集 ${provs.length}</button>`;
+ let body="";
+ if(rulesTab==="rules"){
+  body=shownRules.length?`<div class="rule-cards">${shownRules.map(r=>{
+   const prov=provByName[r.payload];
+   const hits=r._hits,share=totalHits?hits/totalHits*100:0;
+   return `<div class="rule-card"><div class="rule-row1"><span class="rule-seq">${r._seq}</span><span class="rule-badge" style="${ruleBadgeColor(r.type)}">${esc(r.type)}</span><span class="rule-name" title="${esc(r.payload||"")}">${esc(r.payload||"—")}${prov?`<small>${prov.ruleCount} 条</small>`:""}</span><span class="rule-exit">${ruleExitHtml(r.proxy)}</span></div>
+   <div class="rule-row2"><span class="rule-share"><i style="width:${share.toFixed(1)}%"></i></span><span>${share.toFixed(share>=10?0:1)}%</span><span class="spacer"></span>${prov?`<span>最近更新 ${agoText(manualUpdated["rule|"+prov.name]||prov.updatedAt)}</span>`:""}<span>命中 ${hits.toLocaleString()} 次</span>${prov?`<button type="button" class="tool-btn" data-rule-update="${esc(prov.name)}">更新</button>`:""}</div></div>`}).join("")}</div>`
+   :`<div class="chain-empty">${q?"没有匹配的规则":"暂无规则数据"}</div>`;
+ }else{
+  body=shownProvs.length?`<div class="rule-cards">${shownProvs.map(x=>`
+   <div class="rule-card"><div class="rule-row1"><span class="rule-seq">${x._seq}</span><span class="rule-badge" style="${ruleBadgeColor("RuleSet")}">RuleSet</span><span class="rule-name" title="${esc(x.name)}">${esc(x.name)}<small>${x.ruleCount} 条</small></span></div>
+   <div class="rule-row2"><span>${esc(x.behavior)} ${esc(x.format)}</span><span class="spacer"></span><span>最近更新 ${agoText(manualUpdated["rule|"+x.name]||x.updatedAt)}</span>${rulesSort==="hits"?`<span>命中 ${x._hits.toLocaleString()} 次</span>`:""}<button type="button" class="tool-btn" data-rule-update="${esc(x.name)}">更新</button></div></div>`).join("")}</div>`
+   :`<div class="chain-empty">${q?"没有匹配的规则集":"暂无规则集数据"}</div>`;
+ }
+ $("popPanel").innerHTML=`<div class="chain-head rules-head">${tabs}<span class="spacer"></span><input type="search" class="rules-search" id="rulesSearch" placeholder="${rulesTab==="rules"?"搜索规则":"搜索规则集"}" value="${esc(rulesQuery)}"><select class="rules-sort" id="rulesSort" aria-label="排序"><option value="config" ${rulesSort==="config"?"selected":""}>配置顺序</option><option value="hits" ${rulesSort==="hits"?"selected":""}>命中次数</option></select><button type="button" class="tool-btn" id="rulesUpdateAll">更新全部</button><button type="button" class="tool-btn" id="popClose">关闭</button></div><div class="rules-status" id="rulesUpdStatus"></div>${body}`;
  $("popOverlay").classList.add("open");
  $("popClose").onclick=closePop;
+ document.querySelectorAll("[data-rules-tab]").forEach(b=>b.onclick=()=>{rulesTab=b.dataset.rulesTab;renderRulesPop()});
+ $("rulesSort").onchange=e=>{rulesSort=e.target.value;renderRulesPop()};
+ $("rulesSearch").oninput=e=>{rulesQuery=e.target.value;const pos=e.target.selectionStart;renderRulesPop();
+  const inp=$("rulesSearch");if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch(_){}}};
  $("rulesUpdateAll").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="更新中…";
   const r=await liveAction({action:"update_all_rules"},null,true);
-  if(r&&(r.ok||(r.updated||[]).length)){rules.providers.forEach(p=>manualUpdated["rule|"+p.name]=Date.now());
+  if(r&&(r.ok||(r.updated||[]).length)){provs.forEach(x=>manualUpdated["rule|"+x.name]=Date.now());
    renderRulesPop();const st=$("rulesUpdStatus");if(st)st.textContent="已更新 · 刚刚"}
-  else{b.disabled=false;b.textContent="更新全部规则";
+  else{b.disabled=false;b.textContent="更新全部";
    const st=$("rulesUpdStatus");if(st)st.textContent="更新失败"}};
  document.querySelectorAll("[data-rule-update]").forEach(b=>b.onclick=async()=>{
   b.disabled=true;b.textContent="更新中…";
@@ -5331,7 +5428,7 @@ document.addEventListener("keydown",e=>{
 /* v0.8.11 中英文双语：简洁英文、原有英文词保留、动态内容自动翻译 */
 let lang=store.get("language","zh")==="en"?"en":"zh",langDirty=false;
 const I18N={
-"报告":"Report","昨天 · 历史报告":"Yesterday · Report","历史报告":"Report","连接与日志":"Connections & Logs","搜索连接":"Search connections","关闭连接":"Close connection","轮询":"Cycle","每30秒自动轮换居中维度":"Auto-cycle every 30s","当前流量":"Current","本次累计":"Session total","数据不足":"Not enough data","报告加载失败，请稍后重试":"Report failed, retry later","代理 / 直连":"Proxy / Direct","占全天":"of day","供应商排行":"Providers","节点 ≥1 MB 才计入使用数 · 未识别供应商不显示":"Nodes ≥1 MB counted · unknown providers hidden","规则与供应商":"Rules & Providers","已保存的密钥只显示占位符；换密钥时删掉占位符重新填写，只存本机数据目录":"Saved secret shown as dots; delete dots to replace","已保存时显示占位符；换密钥删掉占位符重填":"Dots = saved; delete to replace","Beacon 与 mihomo 在同一台设备填 http://127.0.0.1:9090（127.0.0.1 指本机）；不在同一台填 mihomo 所在设备的局域网地址，如 http://192.168.1.1:9090":"Same device: http://127.0.0.1:9090 · else use its LAN address","与 mihomo 同一台设备填 127.0.0.1（指本机）；不在同一台填 mihomo 所在设备的局域网地址":"Same device: 127.0.0.1 · else LAN address","与 mihomo 同一台设备填 127.0.0.1（127.0.0.1 指本机）；不在同一台填 mihomo 所在设备的局域网地址。":"Same device: 127.0.0.1 · else LAN address","没有密钥可留空":"Blank if none","连接地址":"Controller URL",
+"报告":"Report","昨天 · 历史报告":"Yesterday · Report","历史报告":"Report","连接与日志":"Connections & Logs","搜索连接":"Search connections","关闭连接":"Close connection","轮询":"Cycle","每30秒自动轮换居中维度":"Auto-cycle every 30s","当前流量":"Current","本次累计":"Session total","数据不足":"Not enough data","报告加载失败，请稍后重试":"Report failed, retry later","代理 / 直连":"Proxy / Direct","占全天":"of day","供应商排行":"Providers","节点 ≥1 MB 才计入使用数 · 未识别供应商不显示":"Nodes ≥1 MB counted · unknown providers hidden","规则与供应商":"Rules & Providers","规则集":"Rule Sets","搜索规则":"Search rules","搜索规则集":"Search rule sets","配置顺序":"Config order","命中次数":"Hits","更新全部":"Update all","没有匹配的规则":"No matching rules","没有匹配的规则集":"No matching rule sets","排序":"Sort","地区优先按目标 IP 判断；无 IP 时代理按节点名兜底、直连归中国大陆":"Region by target IP first; without IP, proxy falls back to node name, direct counts as China","已保存的密钥只显示占位符；换密钥时删掉占位符重新填写，只存本机数据目录":"Saved secret shown as dots; delete dots to replace","已保存时显示占位符；换密钥删掉占位符重填":"Dots = saved; delete to replace","Beacon 与 mihomo 在同一台设备填 http://127.0.0.1:9090（127.0.0.1 指本机）；不在同一台填 mihomo 所在设备的局域网地址，如 http://192.168.1.1:9090":"Same device: http://127.0.0.1:9090 · else use its LAN address","与 mihomo 同一台设备填 127.0.0.1（指本机）；不在同一台填 mihomo 所在设备的局域网地址":"Same device: 127.0.0.1 · else LAN address","与 mihomo 同一台设备填 127.0.0.1（127.0.0.1 指本机）；不在同一台填 mihomo 所在设备的局域网地址。":"Same device: 127.0.0.1 · else LAN address","没有密钥可留空":"Blank if none","连接地址":"Controller URL",
 "概览":"Overview","策略组":"Groups","节点":"Nodes","域名":"Domains","设备":"Devices","地区":"Regions","设置":"Settings",
 "全部":"All","代理":"Proxy","直连":"Direct","历史":"History","实时":"Live","历史模式":"History","实时模式":"Live",
 "趋势":"Trend","速率 · 实时":"Rate · Live","供应商":"Providers","日志":"Logs","清空":"Clear","关闭":"Close",
@@ -5373,7 +5470,7 @@ function translateNode(root){
  if(lang!=="en"||!root)return;
  const walk=n=>{
   if(n.nodeType===3){const v=translateText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
-  if(n.nodeType!==1||["SCRIPT","STYLE","TEXTAREA"].includes(n.tagName))return;
+  if(n.nodeType!==1||["SCRIPT","STYLE","TEXTAREA"].includes(n.tagName)||n.id==="pane-help")return;
   ["title","aria-label","placeholder"].forEach(a=>{if(n.hasAttribute&&n.hasAttribute(a)){
    const v=translateText(n.getAttribute(a));if(v!==n.getAttribute(a))n.setAttribute(a,v)}});
   [...n.childNodes].forEach(walk)};
