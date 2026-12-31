@@ -7,7 +7,10 @@
 
 Beacon 是一个自托管的代理流量历史统计页面，**主要功能是历史模式**：它连接本机或局域网内的 mihomo 控制器，持续记录流量，关掉浏览器页面后后台采集仍继续，之后可以回看过去的流量排行与趋势。实时模式为辅助功能，是一个轻度的代理控制面板，用于查看当前连接与节点状态、切换节点和测速。
 
-Beacon 提供两种部署方式：Docker，或 OpenWrt/ImmortalWrt 的 LuCI 插件（luci-app-beacon，Release 下载 ipk 安装）。数据保存在本地目录中。
+Beacon 提供两种部署方式，数据都保存在本地目录中：
+
+- **LuCI 插件**（OpenWrt/ImmortalWrt）：从 Release 下载 `luci-app-beacon` 的 ipk 安装
+- **Docker**：克隆仓库后用 Docker Compose 构建运行
 
 > 本项目仅供个人学习与合规网络管理使用，不提供任何代理节点或订阅服务。
 
@@ -65,13 +68,26 @@ Beacon 完全基于作者的个人兴趣和日常使用习惯开发，功能取�
 
 - **桌面与手机界面**：同一服务提供桌面和手机布局，并支持简体中文与英文界面。
 
-## 快速开始
+## LuCI 插件安装（OpenWrt / ImmortalWrt）
+
+OpenWrt/ImmortalWrt 路由器可以直接装 LuCI 插件版，功能和 Docker 版相同。两种方式二选一，不要同时运行采集，否则历史会重复记录。
+
+1. 从 GitHub Release 下载 `luci-app-beacon_<版本>_all.ipk`。
+2. 打开 LuCI「系统 → 软件包」，先点「更新列表」等它跑完，再点「上传软件包」选择 ipk 安装（会自动安装 python3 依赖，需要路由器能联网下载）。
+3. 刷新 LuCI，在「服务」菜单打开 Beacon 设置页，确认启用、端口默认 3031，点「打开面板」。
+4. 面板也可以直接用 `http://<路由器地址>:3031` 打开，首次在设置中填写 mihomo 控制器地址与密钥。
+
+插件数据保存在路由器内部存储 `/etc/beacon/data`。从 Docker 版迁移时，先停止两边的 Beacon，再把 Docker 版数据目录里的 `beacon.db` 和 `settings.json` 复制到 `/etc/beacon/data/`，启动插件即可，历史和设置都会保留。
+
+插件源码在仓库 `luci-app-beacon/` 目录。
+
+## Docker 快速开始
 
 1. 取得项目文件，确认根目录有 `Dockerfile`、`docker-compose.yml` 和 `app/`。
 2. 在项目目录执行 `docker compose up -d --build`。
 3. 打开 `http://<Beacon 所在设备地址>:3031`，在设置中填写 mihomo 控制器地址与密钥（无密钥留空）。
 
-## 运行要求
+## Docker 运行要求
 
 - Docker 与 Docker Compose
 - 一个可访问的 mihomo 控制器地址
@@ -176,19 +192,6 @@ http://<Beacon 所在设备地址>:3031
 - 控制器密钥；如果控制器没有启用密钥，则留空
 
 保存后，Beacon 会开始采集连接数据。可用 `docker compose ps` 和 `docker compose logs --tail=100 beacon` 确认运行与连接状态，在实时模式能看到数据即部署成功；历史排行需要积累一段时间后才会逐渐完整，初次没有历史数据属正常。
-
-## LuCI 插件安装（OpenWrt / ImmortalWrt）
-
-路由器没有 Docker 时，可以装 LuCI 插件版，功能和 Docker 版相同。两种方式二选一，不要同时运行采集，否则历史会重复记录。
-
-1. 从 GitHub Release 下载 `luci-app-beacon_<版本>_all.ipk`。
-2. 打开 LuCI「系统 → 软件包」，先点「更新列表」等它跑完，再点「上传软件包」选择 ipk 安装（会自动安装 python3 依赖，需要路由器能联网下载）。
-3. 刷新 LuCI，在「服务」菜单打开 Beacon 设置页，确认启用、端口默认 3031，点「打开面板」。
-4. 面板也可以直接用 `http://<路由器地址>:3031` 打开，首次在设置中填写 mihomo 控制器地址与密钥。
-
-插件数据保存在路由器内部存储 `/etc/beacon/data`。从 Docker 版迁移时，先停止两边的 Beacon，再把 Docker 版数据目录里的 `beacon.db` 和 `settings.json` 复制到 `/etc/beacon/data/`，启动插件即可，历史和设置都会保留。
-
-插件源码在仓库 `luci-app-beacon/` 目录。
 
 ## 配置
 
