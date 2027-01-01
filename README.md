@@ -67,6 +67,7 @@ Beacon 完全基于作者的个人兴趣和日常使用习惯开发，功能取�
 ### 通用
 
 - **桌面与手机界面**：同一服务提供桌面和手机布局，并支持简体中文与英文界面。
+- **自定义壁纸**：网页端外观可上传本地图片，历史与实时背景可选「自定义」（手机端不支持）。
 
 ## LuCI 插件安装（OpenWrt / ImmortalWrt）
 
@@ -76,6 +77,16 @@ OpenWrt/ImmortalWrt 路由器可以直接装 LuCI 插件版，功能和 Docker �
 2. 打开 LuCI「系统 → 软件包」，先点「更新列表」等它跑完，再点「上传软件包」选择 ipk 安装（会自动安装 python3 依赖，需要路由器能联网下载）。
 3. 刷新 LuCI，在「服务」菜单打开 Beacon 设置页，确认启用、端口默认 3031，点「打开面板」。
 4. 面板也可以直接用 `http://<路由器地址>:3031` 打开，首次在设置中填写 mihomo 控制器地址与密钥。
+
+### 一键安装（路由器终端）
+
+在路由器终端执行下面一条命令，即可下载最新版 ipk 并安装升级（数据保留）：
+
+```sh
+wget -O /tmp/luci-app-beacon.ipk https://github.com/chungccc/beacon/releases/latest/download/luci-app-beacon_0.8.49-1_all.ipk && opkg install /tmp/luci-app-beacon.ipk
+```
+
+> 新版发布后把命令里的版本号换成最新版即可；也可以到 GitHub Release 页面复制对应版本的下载链接。
 
 插件数据保存在路由器内部存储 `/etc/beacon/data`。从 Docker 版迁移时，先停止两边的 Beacon，再把 Docker 版数据目录里的 `beacon.db` 和 `settings.json` 复制到 `/etc/beacon/data/`，启动插件即可，历史和设置都会保留。
 

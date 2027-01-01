@@ -21,7 +21,7 @@ FLUSH_SEC = float(os.environ.get("BEACON_FLUSH_SEC", "10"))
 WS_ENABLED = os.environ.get("BEACON_WS", "1") != "0"
 WS_BACKOFF_MAX = float(os.environ.get("BEACON_WS_BACKOFF_MAX", "60"))
 WS_MAX_FRAME = 64 * 1024 * 1024
-VERSION = "0.8.45"
+VERSION = "0.8.49"
 _PROCESS_START = time.time()
 DEFAULT_DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
 # 核心运行时间只认后端核心本身：mihomo API 字段、本机核心进程启动时刻，
@@ -151,6 +151,13 @@ def load_settings():
             s = json.load(f)
     except Exception:
         s = {}
+    # 自定义背景只认显式 bg_history/bg_realtime=custom；旧版仅 bg_mode=custom 仍迁移为热力，不复活旧图
+    bg_history = s.get("bg_history") if s.get("bg_history") in ("default", "heat", "custom") else ("heat" if s.get("bg_mode") in ("heat", "custom") else "default")
+    bg_realtime = s.get("bg_realtime") if s.get("bg_realtime") in ("default", "blue", "custom") else "blue"
+    try:
+        custom_bg_version = int(s.get("custom_bg_version") or 0)
+    except Exception:
+        custom_bg_version = 0
     return {"mihomo_url": s.get("mihomo_url", os.environ.get("MIHOMO_URL", "http://127.0.0.1:9090")),
             "secret": s.get("secret", os.environ.get("MIHOMO_SECRET", "")),
             "retention_days": int(s.get("retention_days", RETENTION_DAYS)),
@@ -158,9 +165,10 @@ def load_settings():
             "refresh_sec": int(s.get("refresh_sec", 30)),
             "region_keywords": s.get("region_keywords", "") if isinstance(s.get("region_keywords", ""), str)
                 else region_keywords_text(parse_region_keywords(s.get("region_keywords"))),
-            "bg_mode": "heat" if s.get("bg_mode") in ("heat", "custom") else "default",  # 旧自定义背景迁移为热力
-            "bg_history": s.get("bg_history") if s.get("bg_history") in ("default", "heat") else ("heat" if s.get("bg_mode") in ("heat", "custom") else "default"),
-            "bg_realtime": s.get("bg_realtime") if s.get("bg_realtime") in ("default", "blue") else "blue",
+            "bg_mode": bg_history,
+            "bg_history": bg_history,
+            "bg_realtime": bg_realtime,
+            "custom_bg_version": custom_bg_version,
             "card_opacity": max(40, min(100, int(s.get("card_opacity", 92)))),
             "layout": normalize_layout(s.get("layout")),
             "group_categories": normalize_group_categories(s.get("group_categories")),
@@ -285,6 +293,82 @@ def save_settings(s):
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False)
     os.replace(tmp, SETTINGS)
+
+# 自定义背景（仅网页端）：单图存数据目录 custom-bg.*，≤8MB、只留一张、换图删旧，
+# 不进 settings.json base64；settings 只存 bg_*=custom 与 custom_bg_version 防缓存。
+CUSTOM_BG_MAX_BYTES = 8 * 1024 * 1024
+_CUSTOM_BG_TYPES = {".jpg": "image/jpeg", ".png": "image/png",
+                    ".webp": "image/webp", ".gif": "image/gif"}
+
+def _custom_bg_ext(data):
+    """按魔数认图片格式，不信扩展名/Content-Type。"""
+    if data[:3] == b"\xff\xd8\xff":
+        return ".jpg"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return ".png"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return ".gif"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp"
+    return None
+
+def custom_bg_path():
+    for ext in _CUSTOM_BG_TYPES:
+        fp = os.path.join(DATA, "custom-bg" + ext)
+        if os.path.isfile(fp):
+            return fp
+    return None
+
+def custom_bg_info():
+    fp = custom_bg_path()
+    if not fp:
+        return {"exists": False, "version": 0, "bytes": 0, "ext": ""}
+    st = os.stat(fp)
+    return {"exists": True, "version": int(st.st_mtime * 1000),
+            "bytes": st.st_size, "ext": os.path.splitext(fp)[1]}
+
+def _bump_custom_bg_version():
+    with _settings_lock:
+        s = load_settings()
+        s["custom_bg_version"] = int(time.time() * 1000)
+        save_settings(s)
+        return s["custom_bg_version"]
+
+def save_custom_bg(data):
+    if not data:
+        raise ValueError("图片为空")
+    if len(data) > CUSTOM_BG_MAX_BYTES:
+        raise ValueError("图片超过 8MB")
+    ext = _custom_bg_ext(data)
+    if not ext:
+        raise ValueError("只支持 jpg/png/webp/gif 图片")
+    os.makedirs(DATA, exist_ok=True)
+    dst = os.path.join(DATA, "custom-bg" + ext)
+    tmp = dst + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, dst)
+    for old_ext in _CUSTOM_BG_TYPES:  # 只留一张：换图删旧格式
+        if old_ext != ext:
+            try:
+                os.remove(os.path.join(DATA, "custom-bg" + old_ext))
+            except OSError:
+                pass
+    version = _bump_custom_bg_version()
+    info = custom_bg_info()
+    info["version"] = version
+    return info
+
+def delete_custom_bg():
+    removed = False
+    for ext in _CUSTOM_BG_TYPES:
+        try:
+            os.remove(os.path.join(DATA, "custom-bg" + ext))
+            removed = True
+        except OSError:
+            pass
+    version = _bump_custom_bg_version()
+    return {"exists": False, "version": version, "bytes": 0, "ext": "", "removed": removed}
 
 def connection_configured():
     """首次启动判断：设置文件写过连接，或环境变量明确给了连接，才算已配置。"""
@@ -2269,6 +2353,54 @@ def live_action(body):
         closed, close_failed = _close_group_connections(group) if cleared else (0, 0)
         return {"ok": True, "results": results, "fixed_cleared": cleared,
                 "closed_connections": closed, "close_failed": close_failed}
+    if action == "smart_demote":
+        group = str(body.get("group") or "").strip()
+        node = str(body.get("node") or "").strip()
+        # 1. 参数校验：为空直接拒绝，不发任何请求
+        if not group or not node:
+            return {"ok": False, "group": group, "node": node, "matched": 0,
+                    "demoted": 0, "failed": 0, "errors": [],
+                    "error": "策略组或节点为空"}
+        # 2. 查询活动连接：查询失败与单条降权失败区分，查询失败不误报成功
+        try:
+            data = mihomo_api("GET", "/connections", timeout=5)
+            if not isinstance(data, dict):
+                raise ValueError("连接列表响应格式不正确")
+            connections = data.get("connections") or []
+            if not isinstance(connections, list):
+                raise ValueError("连接列表格式不正确")
+        except Exception as e:
+            return {"ok": False, "group": group, "node": node, "matched": 0,
+                    "demoted": 0, "failed": 0, "errors": [],
+                    "error": "查询连接失败：" + str(e)}
+        # 3. 精确筛选：出口 chains[0] 为该节点、且该 Smart 组在链路中，
+        #    不信任前端传来的连接 id，避免误伤其他策略组/已变化的连接
+        ids = []
+        for conn in connections:
+            if not isinstance(conn, dict):
+                continue
+            chains = conn.get("chains") or []
+            cid = conn.get("id")
+            if (isinstance(chains, list) and len(chains) >= 2
+                    and chains[0] == node and group in chains[1:] and cid):
+                ids.append(str(cid))
+        # 4. 连接 ID 去重
+        ids = list(dict.fromkeys(ids))
+        # 5. 逐条降权，URL 编码防特殊字符破坏路径
+        done = failed = 0
+        errors = []
+        for cid in ids:
+            try:
+                mihomo_api("DELETE", "/connections/smart/" + quote(cid, safe=""), timeout=5)
+                done += 1
+            except Exception as e:
+                failed += 1
+                errors.append({"id": cid, "error": str(e)})
+        # 6. 结果反馈：匹配/成功/失败数量与失败明细（最多 10 条）
+        return {"ok": failed == 0, "group": group, "node": node,
+                "matched": len(ids), "demoted": done, "failed": failed,
+                "errors": errors[:10],
+                "error": "" if failed == 0 else "部分连接降权失败"}
     if action == "close_conn":
         cid = str(body.get("id") or "")
         if not cid:
@@ -3491,12 +3623,26 @@ class H(BaseHTTPRequestHandler):
                             "max_rows": MAX_ROWS, "max_db_bytes": MAX_DB_BYTES, "geoip": _geo_status,
                             "region_keywords": s.get("region_keywords", ""),
                             "region_keywords_default": region_keywords_text(),
-                            "bg_mode": s["bg_mode"], "bg_history": s["bg_history"], "bg_realtime": s["bg_realtime"], "card_opacity": s["card_opacity"],
+                            "bg_mode": s["bg_mode"], "bg_history": s["bg_history"], "bg_realtime": s["bg_realtime"],
+                            "custom_bg": custom_bg_info(), "custom_bg_version": s["custom_bg_version"], "card_opacity": s["card_opacity"],
                             "layout": s["layout"],
                             "group_categories": s["group_categories"], "group_category_tab": s["group_category_tab"],
                             "delay_thresholds": s["delay_thresholds"], "language": s["language"],
                             "mobile_default_mode": s["mobile_default_mode"],
                             "node_display": s["node_display"], "delay_test": s["delay_test"]}, cors=True)
+        elif u.path == "/api/custom-bg":
+            fp = custom_bg_path()
+            if not fp:
+                return self.send_json({"error": "未上传自定义背景"}, 404)
+            with open(fp, "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", _CUSTOM_BG_TYPES[os.path.splitext(fp)[1]])
+            self.send_header("X-Content-Type-Options", "nosniff")
+            # 带版本参数才长缓存，换图版本变、旧图不串
+            self.send_header("Cache-Control", "private, max-age=31536000, immutable" if q.get("v") else "private, no-cache")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body)
         elif u.path == "/api/data/export":
             body = export_data_bytes()
             self.send_response(200)
@@ -3679,6 +3825,28 @@ class H(BaseHTTPRequestHandler):
                 return self.send_json(restore_data_bytes(self.rfile.read(length)))
             except Exception as e:
                 return self.send_json({"ok": False, "error": str(e)[:160]}, 400)
+        if u.path == "/api/custom-bg":
+            if length > CUSTOM_BG_MAX_BYTES:
+                # 先排空请求体再拒绝，否则客户端写一半被断管、看不到错误提示
+                remain = min(length, 64 * 1024 * 1024)
+                while remain > 0:
+                    chunk = self.rfile.read(min(remain, 65536))
+                    if not chunk:
+                        break
+                    remain -= len(chunk)
+                return self.send_json({"ok": False, "error": "图片超过 8MB"}, 400)
+            try:
+                info = save_custom_bg(self.rfile.read(length))
+                return self.send_json({"ok": True, "msg": "自定义背景已上传", "custom_bg": info,
+                                       "custom_bg_version": info["version"]})
+            except ValueError as e:
+                return self.send_json({"ok": False, "error": str(e)}, 400)
+        if u.path == "/api/custom-bg/delete":
+            if length:
+                self.rfile.read(min(length, 65536))
+            info = delete_custom_bg()
+            return self.send_json({"ok": True, "msg": "自定义背景已删除", "custom_bg": info,
+                                   "custom_bg_version": info["version"]})
         try:
             body = json.loads(self.rfile.read(length) or b"{}")
         except Exception:
@@ -3705,11 +3873,11 @@ class H(BaseHTTPRequestHandler):
             if "region_keywords" in body:
                 raw = str(body["region_keywords"] or "").strip()
                 s["region_keywords"] = region_keywords_text(parse_region_keywords(raw)) if raw else ""
-            if body.get("bg_mode") in ("default", "heat"):
+            if body.get("bg_mode") in ("default", "heat", "custom"):
                 s["bg_mode"] = body["bg_mode"]; s["bg_history"] = body["bg_mode"]
-            if body.get("bg_history") in ("default", "heat"):
+            if body.get("bg_history") in ("default", "heat", "custom"):
                 s["bg_history"] = body["bg_history"]; s["bg_mode"] = body["bg_history"]
-            if body.get("bg_realtime") in ("default", "blue"):
+            if body.get("bg_realtime") in ("default", "blue", "custom"):
                 s["bg_realtime"] = body["bg_realtime"]
             if "layout" in body:
                 s["layout"] = normalize_layout(body["layout"])
@@ -3740,7 +3908,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send_json({"ok": True, "msg": "已保存", "group_categories": s["group_categories"], "group_category_tab": s["group_category_tab"], "language": s["language"], "mobile_default_mode": s["mobile_default_mode"], "node_display": s["node_display"], "delay_test": s["delay_test"]})
             try:
                 data = fetch_connections(s)
-                self.send_json({"ok": True, "msg": "连接成功，当前连接 %d 条" % len(data.get("connections") or []), "group_categories": s["group_categories"], "group_category_tab": s["group_category_tab"], "language": s["language"], "mobile_default_mode": s["mobile_default_mode"], "node_display": s["node_display"], "delay_test": s["delay_test"]})
+                self.send_json({"ok": True, "msg": "连接成功，当前连接 %d 条连接" % len(data.get("connections") or []), "group_categories": s["group_categories"], "group_category_tab": s["group_category_tab"], "language": s["language"], "mobile_default_mode": s["mobile_default_mode"], "node_display": s["node_display"], "delay_test": s["delay_test"]})
             except Exception as e:
                   self.send_json({"ok": False, "msg": "已保存，但连接失败：" + str(e)[:120]})
         elif u.path == "/api/live/action":
@@ -3753,17 +3921,43 @@ class H(BaseHTTPRequestHandler):
         else:
             self.send_json({"error": "未找到"}, 404)
 
-def main():
+_init_started = False
+_init_lock = threading.Lock()
+
+def _background_init():
+    """耗时初始化放后台：GeoIP 解析、建表、cleanup 全表扫描、采集。
+    HTTP 已先监听，初始化期间 _geo 为空（地区未知兜底）、db() 按需建表，请求不崩。
+    采集逻辑与保留策略不变，只是启动时机移到监听之后。"""
     global _geo
-    _geo = load_geo()
-    threading.Thread(target=geo_loop, daemon=True).start()
-    db().close(); cleanup()
-    threading.Thread(target=collector, daemon=True).start()
+    try:
+        _geo = load_geo()
+    except Exception:
+        pass
+    threading.Thread(target=geo_loop, daemon=True, name="beacon-geo").start()
+    try:
+        db().close()
+        cleanup()
+    except Exception:
+        pass
+    threading.Thread(target=collector, daemon=True, name="beacon-collector").start()
+
+def _start_background_init():
+    global _init_started
+    with _init_lock:
+        if _init_started:
+            return False
+        _init_started = True
+    threading.Thread(target=_background_init, daemon=True, name="beacon-init").start()
+    return True
+
+def main():
     port = int(os.environ.get("BEACON_PORT", "3031"))
-    print("Beacon http://0.0.0.0:%d  数据目录 %s" % (port, DATA), flush=True)
+    # 先绑定监听再初始化：装完新版立刻能打开页面，不等 GeoIP/cleanup
     server = ThreadingHTTPServer(("0.0.0.0", port), H)
     server.daemon_threads = True
     server.request_queue_size = 128
+    print("Beacon http://0.0.0.0:%d  数据目录 %s" % (port, DATA), flush=True)
+    _start_background_init()
     server.serve_forever()
 
 if __name__ == "__main__":
