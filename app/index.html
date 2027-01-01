@@ -1725,7 +1725,12 @@ body.m-night .rules-tab-btn.on{background:#e8eef5;color:#1c2733;border-color:#e8
 .smart-badge{background:#38bdf8}
 .smart-badge,.smart-demote,.weight-badge{display:inline-flex;align-items:center;justify-content:center;
  box-sizing:border-box;min-width:46px;height:21px;padding:0 9px;font-size:11px;line-height:1;
- font-weight:700;border-radius:999px;white-space:nowrap}
+ font-family:inherit;font-weight:700;border-radius:999px;white-space:nowrap}
+/* v0.8.60 手机展开：降权字体与权重徽章一样大（以权重徽章11px为准，不放大权重） */
+.m-chain-node .smart-row .smart-demote,.m-chain-node .smart-row .weight-badge{font-size:11px;font-family:inherit}
+/* v0.8.63 策略组类型徽章：Auto/Fallback/Balance 与 Smart 同位置同样式（亮蓝胶囊 46x21 起、11px） */
+.group-type-badge{flex:none}
+.chain-node.has-type-badge{padding-right:88px}
 /* 策略组切换按钮与权重徽章同大小 46x21 */
 .m-switch{box-sizing:border-box;width:46px;min-width:46px;height:21px;min-height:21px;padding:0 9px;
  font-size:11px;line-height:1;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
@@ -1768,6 +1773,44 @@ body.m-night .rules-tab-btn.on{background:#e8eef5;color:#1c2733;border-color:#e8
  body.m-night[data-global-mode="live"] #provEntryBtn{background:#171c22;color:#f5f7fa;border-color:#39434f}
 }
 
+/* v0.8.50 网页端 Smart 光点：SVG 压卡下、节点同色小圆点；手机端不动 */
+@media(min-width:701px){
+ .chain-svg{z-index:0}
+ .chain-cols{z-index:1}
+ .chain-node .node-color-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+}
+/* v0.8.51 手机实时：下一级策略组、概览命中前三；网页端设备链路尾光点留白 */
+/* v0.8.52 网页端小字去重复保留第二行占位：卡高与有小字卡一致；手机空间有限可变矮不占位 */
+.chain-node .vl-empty{visibility:hidden}
+/* v0.8.56 网页端无小字去重复卡：Smart徽章位置保持原样不动，只移动图标+名称，
+   居中在卡片左边缘与徽章左边缘之间（JS 实测徽章左边缘设名称行右界）；
+   有小字不变，手机不变。根因：.nm 的 width:100% 与 left/right 过约束使 right 被忽略，
+   名称行从 left 起铺满整卡宽而偏右，故这里 width:auto。 */
+@media(min-width:701px){
+ .chain-node.dedupe-center .nm{position:absolute;left:0;right:0;width:auto;top:50%;transform:translateY(-50%);justify-content:center}
+ .chain-node.dedupe-center .vl-empty{margin-top:24px}
+}
+#mobileHitGroupsCard{display:none}
+@media(max-width:700px){
+ .m-next-group{display:inline-flex;align-items:center;gap:6px;color:#8a97a5;font-size:inherit;font-weight:inherit;min-width:0}
+ .m-next-group .gicon{width:22px;height:22px}
+ .m-next-group .gemoji{font-size:19px}
+ body.m-night .m-next-group{color:#aeb9c6}
+ body[data-global-mode="live"] .top-row #trendCard{order:1}
+ body[data-global-mode="live"] .top-row #mobileHitGroupsCard{order:2;display:block!important;margin:0;padding:12px}
+ body[data-global-mode="live"] .top-row .main-cards{order:3}
+ body[data-global-mode="history"] #mobileHitGroupsCard{display:none!important}
+ #mobileHitGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #mobileHitGroups .rule-cell{min-height:56px;display:flex;align-items:center;gap:9px;cursor:pointer}
+ #mobileHitGroups .gicon,#mobileHitGroups .gemoji{width:30px;height:30px;flex:none}
+ #mobileHitGroups .group-hit-main{min-width:0;display:flex;align-items:center}
+ #mobileHitGroups .rn{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #mobileHitGroups .m-hit-empty{min-height:56px;border-radius:13px;background:rgba(148,163,184,.08)}
+ #mobileHitGroups .m-hit-none{grid-column:1/-1;text-align:center;color:#8a97a5;font-size:13px;padding:18px 0}
+}
+@media(min-width:701px){
+ .chain-cols.device-trailing{padding-right:96px;box-sizing:border-box}
+}
 /* v0.8.49 历史三卡百分比与下载/上传靠右只限手机端，网页端恢复原样（桌面无靠右规则） */
 @media(max-width:700px){
  body[data-global-mode="history"] .main-card .meta{text-align:right!important;align-self:stretch}
@@ -1790,8 +1833,10 @@ body.custom-bg{background-size:cover;background-position:center;background-repea
 @media(max-width:700px){
  /* 手机导航永远贴屏幕最底：fixed bottom:0 整宽，49px+安全区，内容多少都不动、下面无空白。
     根因：旧 top:calc(100dvh-…) 锚定在 iOS 主屏幕全屏下 dvh 小于物理屏高，导航下方留空白；
-    现以 bottom:0 为准，主屏幕全屏再由 JS 用 screen.height 校正 top（syncMobileNav）。 */
- #mobileNav{position:fixed!important;left:0!important;right:0!important;top:auto;bottom:0!important;
+    现以 bottom:0 为准，主屏幕全屏再由 JS 用 screen.height 校正 top（syncMobileNav）。
+    v0.8.57 页面撑满整屏高，导航锚定物理屏底，与内容多少无关。 */
+ html,body{min-height:100vh;min-height:100dvh}
+ #mobileNav{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
   width:100%!important;margin:0!important;transform:none!important;
   height:calc(49px + env(safe-area-inset-bottom))!important;
   min-height:calc(49px + env(safe-area-inset-bottom))!important;
@@ -1829,7 +1874,7 @@ body.custom-bg{background-size:cover;background-position:center;background-repea
 <div class="rules-heat" id="rulesHeat"><div class="heat-head"><span class="heat-title">动态</span><span class="heat-note">代理蓝 · 直连紫</span></div><div class="rules-grid" id="rulesGrid"></div><div class="rules-grid node-hits-grid" id="nodeHitsGrid"></div><div class="rules-grid group-hits-grid" id="groupHitsGrid"></div></div>
 <div id="trendHot"><div class="heat-head"><span class="heat-title">热门策略组与节点</span><span class="heat-note" id="trendHotPeriod"></span></div><div id="trendHotRows"></div></div>
 <div class="heat-head" id="heatHead"><span class="heat-title">热力图</span><span class="heat-note" id="heatNote">橙色越深流量越大</span></div>
-<div class="heat-wrap" id="heatWrap"><div class="heat-y" id="heatY"></div><div id="heatmap"></div></div><div class="heat-x" id="heatX"></div></div></div></section>
+<div class="heat-wrap" id="heatWrap"><div class="heat-y" id="heatY"></div><div id="heatmap"></div></div><div class="heat-x" id="heatX"></div></div><div class="card" id="mobileHitGroupsCard" aria-label="当前命中策略组"><div id="mobileHitGroups"></div></div></div></section>
 <section data-row="map"><div class="card">
 <div class="card-head"><span class="card-title-wrap"><span class="card-title">地区地图</span><span class="badge hist mode-badge" data-modebadge="map">历史</span></span><span class="map-head-actions"><span data-modeseg="map"></span><span data-routeseg="map"></span><span data-timepicker="map"></span><button type="button" class="clear-btn" data-micon="↻" title="清空" data-clear="map" style="display:none">清空</button><input type="search" class="rank-search" data-dim="region" placeholder="搜索地区"></span></div>
 <div class="cal-panel" data-calpanel="map"></div>
@@ -2032,14 +2077,14 @@ body.custom-bg{background-size:cover;background-position:center;background-repea
 <button class="switch" id="mPull" type="button" aria-label="下拉刷新"></button></div>
 <div class="row"><div><div class="lab">展开动画</div><div class="hint">顶层卡片展开/收起动画</div></div>
 <button class="switch" id="mAnim" type="button" aria-label="展开动画"></button></div>
+<div class="row"><div><div class="lab">默认模式</div><div class="hint">存路由器同步；打开页面时先进入实时或历史</div></div>
+<select id="mDefaultMode"><option value="history">历史</option><option value="live">实时</option></select></div>
 <div class="row"><div><div class="lab">默认栏目</div><div class="hint">打开页面时先显示的栏目</div></div>
-<select id="mDefaultPage"><option value="1">概览</option><option value="2">策略组</option><option value="3">节点</option><option value="4">域名</option><option value="6">设备</option><option value="7">地区</option><option value="8">供应商</option></select></div>
+<select id="mDefaultPage"><option value="1">概览</option><option value="2">策略组</option><option value="3">节点</option><option value="6">设备</option></select></div>
 <div class="row"><div><div class="lab">实时策略组显示</div><div class="hint">活动：只看正在用的组。全部：直接看所有组。</div></div>
 <div class="btnrow" id="mLiveGroups"><button type="button" data-mlivegroups="traffic">活动</button><button type="button" data-mlivegroups="all">全部策略组</button></div></div>
 <div class="row"><div><div class="lab">延迟数值分档</div><div class="hint">绿色 ≤ 绿阈值，黄 ≤ 黄阈值，超过为红；存路由器同步电脑</div></div>
 <div class="delay-thresholds"><label><span class="delay-dot" style="background:#1f9d55"></span>绿 ≤<input type="number" class="delay-threshold" data-delay-kind="green" min="1" max="9999" step="1" value="150">ms</label><label><span class="delay-dot" style="background:#c99700"></span>黄 ≤<input type="number" class="delay-threshold" data-delay-kind="yellow" min="2" max="10000" step="1" value="400">ms</label></div></div>
-<div class="row"><div><div class="lab">默认模式</div><div class="hint">存路由器同步；打开页面时先进入实时或历史</div></div>
-<select id="mDefaultMode"><option value="history">历史</option><option value="live">实时</option></select></div>
 
 <div class="row"><div><div class="lab">测速方式</div><div class="hint">核心控制：用配置里的地址。面板控制：用下面填的地址。两端同步。</div></div>
 <select class="dt-mode" aria-label="测速方式"><option value="core">核心控制</option><option value="panel">面板控制</option></select></div>
@@ -2088,16 +2133,31 @@ window.matchMedia("(max-width:700px)").addEventListener?.("change",placeProxyMod
 let mobilePrefs={theme:"day",vibrate:true,pull:true,anim:true,defaultPage:"1",defaultMode:"history",liveGroups:"traffic"};
 try{Object.assign(mobilePrefs,JSON.parse(store.get("mobilePrefs","{}"))||{})}catch(e){}
 if(!["day","night"].includes(mobilePrefs.theme))mobilePrefs.theme="day";
-if(!["1","2","3","4","6","7","8"].includes(mobilePrefs.defaultPage))mobilePrefs.defaultPage="1";
 if(!["history","live"].includes(mobilePrefs.defaultMode))mobilePrefs.defaultMode="history";
+/* v0.8.62 默认栏目按默认模式联动：实时 概览/策略组/节点/供应商；历史 概览/策略组/节点/设备 */
+const MOBILE_DEFAULT_PAGES={live:[["1","概览"],["2","策略组"],["3","节点"],["8","供应商"]],
+ history:[["1","概览"],["2","策略组"],["3","节点"],["6","设备"]]};
+function mobileDefaultPages(mode){return MOBILE_DEFAULT_PAGES[mode==="live"?"live":"history"]}
+function normalizeMobileDefaultPage(){
+ if(!mobileDefaultPages(mobilePrefs.defaultMode).some(([v])=>v===mobilePrefs.defaultPage))
+  mobilePrefs.defaultPage="1"; // 已选栏目在新模式不存在/旧存无效栏目（域名/地区等）回概览不落空
+ return mobilePrefs.defaultPage}
+function syncMobileDefaultPageOptions(){const dp=$("mDefaultPage");if(!dp)return;
+ normalizeMobileDefaultPage();
+ dp.innerHTML=mobileDefaultPages(mobilePrefs.defaultMode)
+  .map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+ dp.value=mobilePrefs.defaultPage}
+normalizeMobileDefaultPage();
 if(!["traffic","all"].includes(mobilePrefs.liveGroups))mobilePrefs.liveGroups="traffic";
 ["vibrate","pull","anim"].forEach(k=>mobilePrefs[k]=mobilePrefs[k]!==false);
 let mobileDefaultModeSavePromise=null,mobileDefaultModeMigrated=false,mobileDefaultModeStartupChecked=false,mobileModeTouched=false;
 function saveMobilePrefs(){const ok=store.set("mobilePrefs",JSON.stringify(mobilePrefs));
  const m=$("mSaveMsg");if(m)m.textContent=ok?"已保存到本机":"本机保存失败，默认模式仍存路由器";return ok}
 function readMobileControls(){const dp=$("mDefaultPage"),dm=$("mDefaultMode");
- if(dp&&["1","2","3","4","6","7","8"].includes(dp.value))mobilePrefs.defaultPage=dp.value;
  if(dm&&["history","live"].includes(dm.value))mobilePrefs.defaultMode=dm.value;
+ if(dp&&mobileDefaultPages(mobilePrefs.defaultMode).some(([v])=>v===dp.value))
+  mobilePrefs.defaultPage=dp.value;
+ normalizeMobileDefaultPage();
  return mobilePrefs.defaultMode}
 async function saveMobileDefaultMode(){
  readMobileControls();saveMobilePrefs();applyMobilePrefs();
@@ -2121,7 +2181,7 @@ function adoptMobileDefaultMode(v){
   return}
  if(mobileDefaultModeSavePromise)return; // 保存中不被旧 status 覆盖
  const firstCheck=!mobileDefaultModeStartupChecked;mobileDefaultModeStartupChecked=true;
- if(mobilePrefs.defaultMode!==v){mobilePrefs.defaultMode=v;saveMobilePrefs();applyMobilePrefs()}
+ if(mobilePrefs.defaultMode!==v){mobilePrefs.defaultMode=v;normalizeMobileDefaultPage();saveMobilePrefs();applyMobilePrefs()}
  if(firstCheck&&isMobile()&&!mobileModeTouched&&typeof globalMode!=="undefined"&&globalMode!==v&&typeof setGlobalMode==="function")
   setGlobalMode(v,true)}
 function applyMobilePrefs(){
@@ -2134,15 +2194,15 @@ function applyMobilePrefs(){
  document.querySelectorAll("#mTheme button").forEach(x=>x.className=x.dataset.mtheme===mobilePrefs.theme?"on":"");
  [["mVibrate","vibrate"],["mPull","pull"],["mAnim","anim"]].forEach(([id,k])=>{
   const el=$(id);if(el)el.className="switch"+(mobilePrefs[k]?" on":"")});
- const dp=$("mDefaultPage");if(dp)dp.value=mobilePrefs.defaultPage;
+ syncMobileDefaultPageOptions(); // 切换默认模式时栏目选项立即联动
  const dm=$("mDefaultMode");if(dm)dm.value=mobilePrefs.defaultMode;
  document.querySelectorAll("#mLiveGroups button").forEach(x=>x.className=x.dataset.mlivegroups===mobilePrefs.liveGroups?"on":"")}
 document.querySelectorAll("#mTheme button").forEach(b=>b.onclick=()=>{
  mobilePrefs.theme=b.dataset.mtheme;saveMobilePrefs();applyMobilePrefs();applyLook()});
 [["mVibrate","vibrate"],["mPull","pull"],["mAnim","anim"]].forEach(([id,k])=>{
  $(id).onclick=()=>{mobilePrefs[k]=!mobilePrefs[k];saveMobilePrefs();applyMobilePrefs()}});
-$("mDefaultPage").onchange=e=>{mobilePrefs.defaultPage=e.target.value;saveMobilePrefs();applyMobilePrefs()};
-$("mDefaultMode").onchange=async e=>{mobilePrefs.defaultMode=e.target.value;saveMobilePrefs();applyMobilePrefs();
+$("mDefaultPage").onchange=e=>{mobilePrefs.defaultPage=e.target.value;normalizeMobileDefaultPage();saveMobilePrefs();applyMobilePrefs()};
+$("mDefaultMode").onchange=async e=>{mobilePrefs.defaultMode=e.target.value;normalizeMobileDefaultPage();saveMobilePrefs();applyMobilePrefs();
  if(isMobile()&&typeof setGlobalMode==="function")setGlobalMode(mobilePrefs.defaultMode,true);
  await saveMobileDefaultMode()};
 document.querySelectorAll("#mLiveGroups button").forEach(b=>b.onclick=()=>{
@@ -2448,6 +2508,10 @@ function toggleMobileExpand(dim,key){
  if(prev&&prev.dim!==dim)renderRows(prev.dim);
  renderRows(dim);anchor();
  if(mode!=="live")loadMobileTree()}
+function collapseMobileLiveExpand(){
+ const st=mobileExpand;
+ if(!st||st.mode!=="live"||!["group","node"].includes(st.dim))return false;
+ mobileExpand=null;delete rowsSig[st.dim];renderRows(st.dim);return true}
 function mobileLiveTree(st){
  const conns=liveConnsFor(st.dim,st.key);
  const root={key:st.key,total:0,up:0,down:0,count:conns.length,children:[],domains:[]};
@@ -2513,6 +2577,20 @@ function mobileChainHtml(dim,row){
   const inSel=paths=>!selPaths||paths.some(path=>selPaths.some(sp=>
    path.every((n,i)=>sp[i]===n)||sp.every((n,i)=>path[i]===n)));
   const maxDepth=flat.length?Math.max(...flat.map(f=>f.depth)):-1;
+  // v0.8.60 手机实时小字去重复：单链每层只有一个且连接数/下载/上传与根完全相同，
+  // 同样小字只保留上一级（第一级），二级策略组与节点重复都去掉；
+  // 同层多个组或节点、数字不同则每个保留自己小字。节点页展开同理（dim=node 已覆盖）。历史不去重，桌面不动。
+  const dedupeVl=live&&(dim==="group"||dim==="node")&&maxDepth>=0&&(()=>{
+   const byDepth={};
+   flat.filter(f=>inSel([f.path])).forEach(f=>{
+    const m=byDepth[f.depth]||(byDepth[f.depth]={});
+    const cur=m[f.node.key]||(m[f.node.key]={count:0,down:0,up:0});
+    cur.count+=f.node.count||0;cur.down+=f.node.down||0;cur.up+=f.node.up||0});
+   const depths=Object.keys(byDepth);
+   return depths.length===maxDepth+1&&depths.every(d=>{
+    const vals=Object.values(byDepth[d]);
+    return vals.length===1&&vals[0].count===(tree.count||0)
+     &&vals[0].down===(tree.down||0)&&vals[0].up===(tree.up||0)})})();
   for(let depth=0;depth<=maxDepth;depth++){
    const merged={};
    flat.filter(f=>f.depth===depth).forEach(f=>{
@@ -2537,20 +2615,21 @@ function mobileChainHtml(dim,row){
       const target=g&&g.now?g.now:it.key;
       const nodes=(liveFull&&liveFull.proxies&&liveFull.proxies.nodes)||{};
       return{target,val:measuredDelay(target)||(nodes[target]&&nodes[target].delay)||0}})():null;
-    const switchTarget=live&&dim==="group"&&isGroup?it.key:""; // 节点卡不能切换，与网页一致
+    const switchTarget=live&&dim==="group"&&isGroup&&canSwitchGroup(it.key)?it.key:""; // 节点卡/自动组不能切换，与网页一致
     const _mAnc=live?[...(dim==="group"?[st.key]:[]),...(it.paths[0]||[]).slice(0,-1)]:[];
     const _mSg=live&&!isGroup?smartAncestor(_mAnc):"";
     if(live&&isGroup&&isSmartGroup(it.key))st._smartGroups=(st._smartGroups||new Set()).add(it.key);
     if(_mSg)st._smartGroups=(st._smartGroups||new Set()).add(_mSg);
     inner+=`<div class="m-chain-node ${cls} ${isSel?"sel":""}" data-mchain-path="${esc(JSON.stringify(it.paths))}"${switchTarget?` data-mchain-group="${esc(it.key)}"`:""}${live&&dim==="group"&&!isGroup?' data-mchain-node="1"':""}
      role="button" tabindex="0" aria-pressed="${!!isSel}" title="${isSel?"再点恢复全部":"点选只看这一支"}">
-     <div class="nm">${iconHtml(it.key)}<span>${esc(it.key)}</span>${live&&isGroup&&isSmartGroup(it.key)?smartBadgeHtml():""}</div>
-     <div class="vl">${live&&it.count?it.count+" conns · ":""}${ioTxt(it.down,it.up)}${d?" "+delayHtml(d.target,d.val,"","",!isGroup):""}</div>
+     <div class="nm">${iconHtml(it.key)}<span>${esc(it.key)}</span>${live&&isGroup?groupTypeBadgeHtml(it.key):""}</div>
+     ${dedupeVl?"":`<div class="vl">${live&&it.count?it.count+" conns · ":""}${ioTxt(it.down,it.up)}${d?" "+delayHtml(d.target,d.val,"","",!isGroup):""}</div>`}
      ${_mSg?`<div class="smart-row">${smartWeightHtml(_mSg,it.key)}${smartDemoteHtml(_mSg,it.key)}</div>`:""}
      ${switchTarget?`<button type="button" class="m-switch" data-mswitch="${esc(switchTarget)}" aria-expanded="${st.switchFor===switchTarget}">切换</button>`:""}</div>`;
     if(switchTarget&&st.switchFor===switchTarget&&!selectorRendered){inner+=mobileInlineSelectorHtml(switchTarget);selectorRendered=true}});
    if(hiddenN)inner+=`<div class="m-chain-more">+${hiddenN} 已隐藏，再点选中项恢复</div>`}
-  if(dim!=="domain"&&dim!=="device"){
+  if(live&&dim==="group"&&!flat.length)inner+=`<div class="m-chain-empty">当前无连接</div>`;
+  if(dim!=="domain"&&dim!=="device"&&!(live&&dim==="group")){
    const agg={};
    const collect=n=>{(n.domains||[]).forEach(d=>{
      const cur=agg[d.key]||(agg[d.key]={key:d.key,total:0,up:0,down:0,count:0,ids:[],rule:d.rule||"",
@@ -2605,7 +2684,7 @@ function bindMobileExpand(box,dim){
    if(e.target.closest("[data-delay]"))return;
    e.stopPropagation();
    const group=el.dataset.minlineGroup,name=el.dataset.minlineSel,info=liveGroupInfo(group);
-   if(!info||name===info.now)return;
+   if(!info||name===info.now||!canSwitchGroup(group))return; // 自动组不切换
    const r=await liveAction({action:"switch_proxy",group,name},null,false,true);
    if(r&&r.ok){info.now=name;info.now_dialer_proxy=dialerOfName(name);const g2=liveGroupInfo(group);if(g2){g2.now=name;g2.now_dialer_proxy=info.now_dialer_proxy}
     mobileSelectionSuppressUntil=Date.now()+1500;delete rowsSig[dim];renderRows(dim)}};
@@ -2632,8 +2711,22 @@ function mobileRootDetailHtml(dim,r){
  const live=st.mode==="live",conns=live?liveConnsFor(dim,r.key):[];
  const down=live?conns.reduce((a,c)=>a+(c.down||0),0):(st.rowDown||0);
  const up=live?conns.reduce((a,c)=>a+(c.up||0),0):(st.rowUp||0);
- return `<span class="m-root-detail">${live?conns.length+" conns · ":""}下载 ${fmt(down)} · 上传 ${fmt(up)}</span>`
-  +(live&&dim==="group"?`<button type="button" class="m-switch m-root-switch" data-mswitch="${esc(r.key)}" aria-expanded="${st.switchFor===r.key}">切换</button>`:"")}
+ const _autoNow=live&&dim==="group"&&isAutoGroup(r.key)?(liveGroupInfo(r.key)||{}).now||"":"";
+ return `<span class="m-root-detail">${live?conns.length+" conns · ":""}下载 ${fmt(down)} · 上传 ${fmt(up)}${_autoNow?" · 当前 "+esc(_autoNow):""}</span>`
+  +(live&&dim==="group"&&canSwitchGroup(r.key)?`<button type="button" class="m-switch m-root-switch" data-mswitch="${esc(r.key)}" aria-expanded="${st.switchFor===r.key}">切换</button>`:"")}
+function mobileNextGroupHtml(group){
+ // v0.8.51 手机实时活动列表：组名后加下一级策略组（图标+同字号灰色），没有不显示
+ if(!isMobile()||cardMode("group")!=="live"||routeFor("group")!=="active"||!liveData)return "";
+ const agg={};
+ liveData.connections.forEach(c=>{
+  const i=(c.chain||[]).indexOf(group);if(i<0)return;
+  const next=c.chain[i+1];
+  if(next&&liveGroupInfo(next))agg[next]=(agg[next]||0)+(c.total||0)});
+ let next=Object.entries(agg).sort((a,b)=>b[1]-a[1])[0]?.[0]||"";
+ if(!next){const info=liveGroupInfo(group);
+  if(info&&info.now&&liveGroupInfo(info.now))next=info.now}
+ if(!next)return "";
+ return `<span class="m-next-group"><span>›</span>${iconHtml(next)}<span>${esc(next)}</span></span>`}
 function renderRows(dim){
  const box=$("rows-"+dim);if(!box)return;
  if(dim==="node"){const _rc=box.closest(".rank-card");if(_rc)_rc.classList.toggle("prov-view",nodeRankView==="provider"&&cardMode("node")!=="live")} // 供应商排行表头去上传/下载/总流量列
@@ -2645,7 +2738,8 @@ function renderRows(dim){
    +"|"+(mobileExpand&&mobileExpand.dim===dim
      ?mobileExpand.key+"|"+JSON.stringify(mobileExpand.chainSel||null)+"|"+(mobileExpand.switchFor||"")+"|"+((liveGroupInfo(mobileExpand.switchFor||"")||{}).now||"")+"|"+
        JSON.stringify(liveConnsFor(dim,mobileExpand.key)
-       .map(c=>[c.id,c.chain,c.host,Math.round(c.total/1024)])):"");
+       .map(c=>[c.id,c.chain,c.host,Math.round(c.total/1024)])):"")
+   +(dim==="group"&&isMobile()&&liveData?JSON.stringify(liveData.connections.map(c=>c.chain)):"");
   if(rowsSig[dim]===sig)return;rowsSig[dim]=sig}
  const inp=document.querySelector(`.rank-search[data-dim="${dim}"]`);
  const q=(inp?inp.value:"").trim().toLowerCase();
@@ -2679,7 +2773,7 @@ function renderRows(dim){
  box.innerHTML=rows.length?rows.map(r=>{
   const raw=dim==="group"?(icons[r.key]||""):"";
   const icon=!raw?"":(/^(https?:|data:image\/)/.test(raw)
-   ?`<img class="gicon" src="/api/icon?name=${encodeURIComponent(r.key)}" onerror="this.remove()" alt="">`
+   ?`<img class="gicon" src="/api/icon?name=${encodeURIComponent(r.key)}&v=__BEACON_VERSION__" onerror="this.remove()" alt="">`
    :`<span class="gemoji">${esc(raw)}</span>`);
   const isDom=dim==="domain",open=false,isDev=dim==="device";
   const isGrp=dim==="group",grpOpen=false;
@@ -2690,7 +2784,7 @@ function renderRows(dim){
   const mDim=isMobile()&&mobileExpand&&mobileExpand.dim===dim&&!mOpen;
   const grpDetail=mOpen?mobileRootDetailHtml(dim,r):"";
   return `<div class="list-row ${isProv?"prov-row":""} ${isMobile()?"m-top":""} ${mOpen?"open":""} ${mOpen?"m-root-open":""} ${mOpen&&isGrp?"m-group-open":""} ${mDim?"m-dim":""} ${isGrp?"group-row":isNode?"node-row":isDom?"domain-row":""}" aria-expanded="${!!mOpen}" ${isGrp?`data-group="${esc(r.key)}" role="button" tabindex="0" title="点开看代理链"`:isNode?`data-node="${esc(r.key)}" role="button" tabindex="0" title="点开看节点详情"`:isDom?`data-domainrow="${esc(r.key)}" role="button" tabindex="0" title="点开看域名详情"`:isDev?`data-devicerow="${esc(r.key)}" role="button" tabindex="0" title="点开看设备详情"`:''}>
-  <span class="nm ${dim==="node"?"full":""}" title="${esc(disp(r.key))}">${domIcon}${icon}<span>${esc(disp(r.key))}</span>${(isGrp||isNode||isDom||isDev)?'<span class="domain-chev">▾</span>':""}</span>${grpDetail}
+  <span class="nm ${dim==="node"?"full":""}" title="${esc(disp(r.key))}">${domIcon}${icon}<span>${esc(disp(r.key))}</span>${isGrp&&mOpen&&cardMode("group")==="live"?groupTypeBadgeHtml(r.key):""}${isGrp&&!mOpen?mobileNextGroupHtml(r.key):""}${(isGrp||isNode||isDom||isDev)?'<span class="domain-chev">▾</span>':""}</span>${grpDetail}
   ${isProv?`<span class="num prov-nodes" title="所选时段单节点流量达到1MB才计，1MB以下不计">${r.node_count||0}</span><span class="num num-total">${fmt(r.total)}</span>`
    :`<span class="num num-down">${fmt(r.down)}</span><span class="num num-up">${fmt(r.up)}</span><span class="num num-total">${fmt(r.total)}</span>`}
   <span class="barwrap"><div class="bar">${routeFor(dim)==="代理"?`<i style="width:${(r.total/max*100).toFixed(1)}%"></i>`:routeFor(dim)==="直连"?`<i class="purple" style="width:${(r.total/max*100).toFixed(1)}%"></i>`:`<i style="width:${((r.proxy||0)/max*100).toFixed(1)}%"></i><i class="purple" style="width:${((r.direct||0)/max*100).toFixed(1)}%"></i>`}</div></span></div>`+
@@ -2727,7 +2821,7 @@ let chainState=null;
 function iconHtml(name){
  const raw=icons[name]||"";
  if(raw&&/^(https?:|data:image\/)/.test(raw))
-  return `<img class="gicon" src="/api/icon?name=${encodeURIComponent(name)}" onerror="this.remove()" alt="">`;
+  return `<img class="gicon" src="/api/icon?name=${encodeURIComponent(name)}&v=__BEACON_VERSION__" onerror="this.remove()" alt="">`;
  if(raw)return `<span class="gemoji">${esc(raw)}</span>`;
  return ""}
 async function openChainPanel(group){
@@ -2880,16 +2974,43 @@ function renderChainPanel(){
    if(cols)cols.scrollLeft=0;drawChainLines()}
   const dc=cols&&cols.querySelector(".chain-col.domains");
   if(dc)dc.scrollTop=Math.max(0,(dc.scrollHeight-dc.clientHeight)/2);drawChainLines()})}
+const SMART_NODE_COLORS=["#10b981","#d946ef","#84cc16","#ff6b6b","#0f766e"];
+function smartNodeColorMap(cards){
+ // 网页端：按流量大小首次分配，同一节点固定颜色刷新不换（存 chainState）
+ const map=(chainState&&chainState._smartNodeColors)||(chainState._smartNodeColors={});
+ const nodes=[];
+ cards.flat().forEach(el=>{const n=el.dataset.smartNode;
+  if(n&&!nodes.some(x=>x.name===n))nodes.push({name:n,total:+(el.dataset.total||0),el})});
+ // v0.8.51 只有一条链/一个节点时优先亮蓝色（小圆点也亮蓝），多节点才分色
+ if(nodes.length<=1){
+  const single={__singleBlue:"#38bdf8"};
+  nodes.forEach(x=>{single[x.name]="#38bdf8";
+   const nm=x.el.querySelector(".nm");if(!nm)return;
+   let dot=nm.querySelector(".node-color-dot");
+   if(!dot){dot=document.createElement("span");dot.className="node-color-dot";nm.prepend(dot)}
+   dot.style.background="#38bdf8"});
+  return single}
+ nodes.sort((a,b)=>b.total-a.total).forEach(x=>{
+  if(!map[x.name]||map[x.name]==="#38bdf8")
+   map[x.name]=SMART_NODE_COLORS[Object.keys(map).filter(k=>map[k]!=="#38bdf8").length%SMART_NODE_COLORS.length]});
+ // 节点卡同色小圆点（仅网页端调用处门控）
+ nodes.forEach(x=>{const nm=x.el.querySelector(".nm");if(!nm)return;
+  let dot=nm.querySelector(".node-color-dot");
+  if(!dot){dot=document.createElement("span");dot.className="node-color-dot";nm.prepend(dot)}
+  dot.style.background=map[x.name]});
+ return map}
 function drawChainLines(){
  const svg=$("chainSvg"),cols=$("chainCols");if(!svg||!cols||!chainState)return;
+ const desktop=!isMobile();
  const map=svg.parentElement.getBoundingClientRect();
  svg.setAttribute("viewBox",`0 0 ${map.width} ${map.height}`);
  const colEls=[...cols.querySelectorAll(".chain-col")];
- let paths="";
+ let paths="",defs="",clipN=0;
  const center=el=>{const r=el.getBoundingClientRect();
-  return {l:r.left-map.left,r:r.right-map.left,y:r.top-map.top+r.height/2}};
- // 按路径连线：每列卡片连到下一列中路径以它为前缀的卡片；域名列连到选中或全部叶子
+  return {l:r.left-map.left,r:r.right-map.left,t:r.top-map.top,b:r.bottom-map.top,
+   h:r.height,y:r.top-map.top+r.height/2}};
  const cards=colEls.map(c=>[...c.querySelectorAll(".chain-node")]);
+ const nodeColors=desktop?smartNodeColorMap(cards):{};
  for(let i=0;i<cards.length-1;i++){
   cards[i].forEach(parent=>{
    const ppRaw=parent.dataset.chainPath?JSON.parse(parent.dataset.chainPath):[];
@@ -2914,10 +3035,45 @@ function drawChainLines(){
     if(!parent.dataset.smartLink)
      paths+=`<path d="${_d}" fill="none" stroke="${stroke}" stroke-width="2.2" opacity="${dim?.18:.6}"/>`;
     if(parent.dataset.smartLink&&!dim){
-     // 亮蓝光子（同 Smart 徽章色 #38bdf8）：去导线后更密集，7 颗错速、大小微变，流向下一级（含节点到连接）
-     [[2.6,1.5,0],[2.0,1.8,-.35],[3.0,2.1,-.7],[2.2,1.65,-1.05],[2.8,2.4,-1.4],[1.9,1.9,-1.75],[2.4,2.7,-2.1]].forEach(([r,dur,begin])=>{
-      paths+=`<circle class="super-dot" r="${r}" fill="#38bdf8" color="#38bdf8" opacity=".95"><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${_d}"/></circle>`})}})})}
- svg.innerHTML=paths}
+     if(!desktop){
+      // 手机端保持 v0.8.49：亮蓝光子写死速度（SVG 在手机本就隐藏）
+      [[2.6,1.5,0],[2.0,1.8,-.35],[3.0,2.1,-.7],[2.2,1.65,-1.05],[2.8,2.4,-1.4],[1.9,1.9,-1.75],[2.4,2.7,-2.1]].forEach(([r,dur,begin])=>{
+       paths+=`<circle class="super-dot" r="${r}" fill="#38bdf8" color="#38bdf8" opacity=".95"><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${_d}"/></circle>`});
+      return}
+     // 网页端 v0.8.50：按节点分色（子节点优先，其次父节点），单节点翡翠绿
+     const nodeName=child.dataset.smartNode||parent.dataset.smartNode||"";
+     const color=nodeColors[nodeName]||nodeColors.__singleBlue||SMART_NODE_COLORS[0];
+     // 速度按该边流量对数映射：流量大快、小慢，上下限 1.0–3.0 秒
+     const edgeTotal=Math.max(0,+(child.dataset.total||0))||(px+dr);
+     const baseDur=Math.max(1.0,Math.min(3.0,3.4-.32*Math.log10(1+edgeTotal)));
+     // 裁剪到两卡间隙：光点绝不进卡面，修大卡内蓝色闪现
+     const clipId="chainGap"+(clipN++);
+     defs+=`<clipPath id="${clipId}"><rect x="${p.r+1}" y="0" width="${Math.max(0,c.l-p.r-2)}" height="${map.height}"/></clipPath>`;
+     let dots="";
+     [[2.6,.92],[2.0,1.08],[3.0,1.0],[2.2,.96],[2.8,1.14],[1.9,1.04],[2.4,1.2]].forEach(([r,factor],k)=>{
+      // 右边缘分散出发、左边缘分散到达，中间汇合
+      const sy=p.t+p.h*(.18+.64*k/6),ey=c.t+c.h*(.18+.64*k/6);
+      const d=`M ${p.r} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${c.l} ${ey}`;
+      const dur=(baseDur*factor).toFixed(2),begin=(-k*baseDur/7).toFixed(2);
+      dots+=`<circle class="super-dot" r="${r}" fill="${color}" color="${color}" opacity="0"><animate attributeName="opacity" values="0;.95;.95;0" keyTimes="0;.12;.88;1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${d}"/></circle>`});
+     paths+=`<g clip-path="url(#${clipId})">${dots}</g>`}})})}
+ // v0.8.51 设备链路二级 Smart 尾光点：右边缘分散出发、向右流散淡出，不进卡面、不显示连接
+ if(desktop)cards.flat().filter(el=>el.dataset.smartTrailing&&!el.classList.contains("dim"))
+  .forEach(el=>{
+   const p=center(el),color="#38bdf8";
+   const edgeTotal=Math.max(0,+(el.dataset.total||0));
+   const baseDur=Math.max(1.0,Math.min(3.0,3.4-.32*Math.log10(1+edgeTotal)));
+   const clipId="chainGap"+(clipN++);
+   const endX=Math.min(map.width-6,p.r+92);
+   defs+=`<clipPath id="${clipId}"><rect x="${p.r+1}" y="0" width="${Math.max(0,endX-p.r-1)}" height="${map.height}"/></clipPath>`;
+   let dots="";
+   [[2.6,.92],[2.0,1.08],[3.0,1.0],[2.2,.96],[2.8,1.14],[1.9,1.04],[2.4,1.2]].forEach(([r,factor],k)=>{
+    const sy=p.t+p.h*(.18+.64*k/6),ey=p.y+(k-3)*p.h*.16;
+    const d=`M ${p.r} ${sy} C ${p.r+34} ${sy}, ${endX-34} ${ey}, ${endX} ${ey}`;
+    const dur=(baseDur*factor).toFixed(2),begin=(-k*baseDur/7).toFixed(2);
+    dots+=`<circle class="super-dot" r="${r}" fill="${color}" color="${color}" opacity="0"><animate attributeName="opacity" values="0;.95;.7;0" keyTimes="0;.12;.75;1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/><animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${d}"/></circle>`});
+   paths+=`<g clip-path="url(#${clipId})">${dots}</g>`});
+ svg.innerHTML=(defs?`<defs>${defs}</defs>`:"")+paths}
 
 /* 格子世界地图：小方格组成，命中蓝紫混合，深浅按总量 */
 const ZH2ISO={"中国大陆":"CHN","日本":"JPN","韩国":"KOR","中国台湾":"TWN","印度":"IND","俄罗斯":"RUS","美国":"USA","英国":"GBR","德国":"DEU","法国":"FRA","荷兰":"NLD","加拿大":"CAN","澳大利亚":"AUS","巴西":"BRA","意大利":"ITA","西班牙":"ESP","瑞士":"CHE","瑞典":"SWE","挪威":"NOR","芬兰":"FIN","丹麦":"DNK","波兰":"POL","土耳其":"TUR","泰国":"THA","越南":"VNM","马来西亚":"MYS","印度尼西亚":"IDN","菲律宾":"PHL","新西兰":"NZL","南非":"ZAF","墨西哥":"MEX","阿根廷":"ARG","智利":"CHL","爱尔兰":"IRL","奥地利":"AUT","比利时":"BEL","捷克":"CZE","匈牙利":"HUN","葡萄牙":"PRT","希腊":"GRC","以色列":"ISR","沙特阿拉伯":"SAU","埃及":"EGY","尼日利亚":"NGA","肯尼亚":"KEN","乌克兰":"UKR","罗马尼亚":"ROU","保加利亚":"BGR","克罗地亚":"HRV","斯洛伐克":"SVK","斯洛文尼亚":"SVN","立陶宛":"LTU","拉脱维亚":"LVA","爱沙尼亚":"EST","冰岛":"ISL","卢森堡":"LUX","阿联酋":"ARE"};
@@ -3151,7 +3307,7 @@ function drawTrend(){
  for(let g=1;g<=4;g++){const gy=base-H*g/4;x.beginPath();x.moveTo(10,gy+.5);x.lineTo(c.width-10,gy+.5);x.stroke()}
  x.setLineDash([]);
  // 圆角渐变条：柱顶圆角、上下渐变，悬停条高亮其余变淡
- const barW=Math.max(3,Math.min(30,w*.62)),hover=(c._hover==null?-1:c._hover);
+ const barW=Math.max(3,Math.min(30,w*.62)),hover=isMobile()?(c._hover==null?-1:c._hover):-1; // 网页端取消悬停高亮，手机不变
  const seg=(bx,by,bw,bh,c1,c2,roundTop,alpha)=>{
   if(bh<=0)return;
   const r=roundTop?Math.min(5,bw/2,bh):0;
@@ -3178,7 +3334,7 @@ function drawTrend(){
 $("trend").onmousemove=e=>{
  const c=$("trend"),r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*c.width/r.width;
  const b=(c._bars||[]).find(b=>mx>=b.x-3&&mx<=b.x+b.w+3),tip=$("tip");
- if((c._hover==null?-1:c._hover)!==(b?b.i:-1)){c._hover=b?b.i:-1;drawTrend()}
+ if(isMobile()&&(c._hover==null?-1:c._hover)!==(b?b.i:-1)){c._hover=b?b.i:-1;drawTrend()}
  if(!b){hideTip();return}
  const d=new Date(b.p.ts*1000);
  tip.style.display="block";
@@ -3400,7 +3556,7 @@ function renderLiveAll(){
   const pm=$("proxyModeBtn");if(cfg.mode&&pm.textContent!==cfg.mode.toUpperCase()+" ▾")pm.textContent=cfg.mode.toUpperCase()+" ▾";
   document.querySelectorAll("#proxyModeMenu button").forEach(b=>b.className=b.dataset.pmode===cfg.mode?"on":"");
  }
- if(cardMode("trend")==="live"){drawRateCurve();renderRulesHeat()}
+ if(cardMode("trend")==="live"){drawRateCurve();renderRulesHeat();renderMobileHitGroups()}
  if(cardMode("map")==="live"){rowsByDim.region=liveRows("region");renderRows("region");drawMap(rowsByDim.region)}
  ["group","node","domain","device"].forEach(dim=>{
   if(cardMode(dim)==="live"){rowsByDim[dim]=liveRows(dim);renderRows(dim)}});
@@ -3436,6 +3592,28 @@ function drawRateCurve(){
     const a=v?.08+Math.pow(v/max,.5)*.92:0;
     return `<i class="rate-cell" title="${fmt(v)}/s" style="background:rgba(${rgb},${a.toFixed(3)})"></i>`}).join("")}</span></div>`).join("")
   +`<div class="rate-foot"><span>2分钟前</span><div class="rate-summary"><span class="rgroup"${sel==="直连"?' style="visibility:hidden" aria-hidden="true"':""}>代理<span class="rdot" style="background:rgb(22,119,255)"></span>↓ <span class="rval">${fmt(cur.proxyDown||0)}/s</span>↑ <span class="rval">${fmt(cur.proxyUp||0)}/s</span></span><span class="rgroup"${sel==="代理"?' style="visibility:hidden" aria-hidden="true"':""}>直连<span class="rdot" style="background:rgb(124,58,237)"></span>↓ <span class="rval">${fmt(cur.directDown||0)}/s</span>↑ <span class="rval">${fmt(cur.directUp||0)}/s</span></span></div><span>现在</span></div>`}
+function renderMobileHitGroups(){
+ // v0.8.51 手机实时概览：速率卡下当前命中策略组前三，按流量排序、颜色深浅按流量；历史不加、桌面不显示
+ const box=$("mobileHitGroups");if(!box)return;
+ if(!isMobile()||globalMode!=="live"){box.innerHTML="";box.dataset.sig="";return}
+ const hits=((liveData&&liveData.group_hits)||[]).slice()
+  .sort((a,b)=>(b.total||0)-(a.total||0)).slice(0,3);
+ const sig=JSON.stringify(hits.map(h=>[h.key,Math.round((h.total||0)/1024),h.direct>h.proxy]));
+ if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+ if(!hits.length){box.innerHTML='<div class="m-hit-none">暂无当前命中</div>';return}
+ const max=Math.max(1,...hits.map(h=>h.total||0));
+ box.innerHTML=hits.map(h=>{
+  const direct=(h.direct||0)>(h.proxy||0);
+  const a=.12+Math.pow((h.total||0)/max,.5)*.78;
+  const rgb=direct?"124,58,237":"22,119,255",fg=a>.55?"#fff":direct?"#4c1d95":"#1e3a5f";
+  return `<div class="rule-cell group-hit-cell" data-mobile-hit-group="${esc(h.key)}" role="button" tabindex="0" title="${esc(h.key)} · ${fmt(h.total||0)}" style="background:rgba(${rgb},${a.toFixed(2)});color:${fg}">${iconHtml(h.key)}<span class="group-hit-main"><span class="rn">${esc(h.key)}</span></span></div>`}).join("")
+  +'<div class="m-hit-empty"></div>'.repeat(3-hits.length);
+ box.querySelectorAll("[data-mobile-hit-group]").forEach(el=>{
+  const go=()=>{const name=el.dataset.mobileHitGroup;
+   setMobilePage("2",false);
+   if(!(mobileExpand&&mobileExpand.dim==="group"&&mobileExpand.key===name))
+    toggleMobileExpand("group",name)};
+  el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}})}
 let rulesHeatSig="";
 function renderRulesHeat(){
  const hits=((liveData&&liveData.rule_hits)||[]).slice(0,6);
@@ -3899,6 +4077,18 @@ function livePathFor(dim,key,c){
  if(dim==="group"){const i=c.chain.indexOf(key);return c.chain.slice(i+1)}
  if(dim==="node"){const i=c.chain.indexOf(key);return i>0?c.chain.slice(0,i):[]}
  return c.chain.slice()}
+function layoutDedupeNames(panel){
+ /* v0.8.56 只移动图标+名称：徽章不动，实测徽章左边缘，
+    名称行左界=卡片左边缘、右界=徽章左边缘，内容在其中居中 */
+ if(!panel||isMobile())return;
+ panel.querySelectorAll(".chain-node.dedupe-center.has-smart-badge").forEach(card=>{
+  const nm=card.querySelector(".nm"),badge=card.querySelector(".smart-side .smart-badge");
+  if(!nm||!badge)return;
+  const cr=card.getBoundingClientRect(),br=badge.getBoundingClientRect();
+  if(!cr.width||!br.width)return;
+  nm.style.left="-2px";
+  nm.style.right=Math.max(0,(cr.right-2)-br.left)+"px";
+  nm.style.width="auto"})}
 function renderLiveChain(){
  const st=chainState;if(!st||!st.live||!liveData)return;
  if(st.switchOpen&&st._rendered)return;
@@ -3912,15 +4102,32 @@ function renderLiveChain(){
  const _prevCols=$("chainCols"),_prevScroll=_prevCols?_prevCols.scrollLeft:0,
   _prevDom=_prevCols&&_prevCols.querySelector(".chain-col.domains"),
   _prevDomTop=_prevDom?_prevDom.scrollTop:null;
- // 设备：设备 -> 代理/直连 -> 策略组（末级，无域名）；其他按链路
+ // 设备：设备 -> 代理/直连 -> 一级策略组 -> 二级策略组（末级，无连接/节点）；其他按链路
  // 规则导图：规则 -> 策略组 -> ... -> 节点结束，不带域名列
- const paths=conns.map(c=>st.dim==="device"?[c.route,c.group]
-  :st.dim==="rule"?c.chain.slice():livePathFor(st.dim,st.group,c));
+ const paths=conns.map(c=>{
+  if(st.dim!=="device")return st.dim==="rule"?c.chain.slice():livePathFor(st.dim,st.group,c);
+  const i=(c.chain||[]).indexOf(c.group),next=i>=0?c.chain[i+1]:"";
+  return next&&liveGroupInfo(next)?[c.route,c.group,next]:[c.route,c.group]});
  const maxDepth=Math.max(0,...paths.map(p=>p.length));
  const canSwitch=st.dim==="group";
  const selPaths=st.sel?(Array.isArray(st.sel[0])?st.sel:[st.sel]):null;
  const inSel=ps=>!selPaths||ps.some(path=>selPaths.some(sp=>
   path.every((n,i)=>sp[i]===n)||sp.every((n,i)=>path[i]===n)));
+ // v0.8.51 网页端弹窗小字去重复跟手机同规则：单链每层只有一个且连接数/流量相同，
+ // 中间策略组只留名称/Smart；同层多个组或节点每个都显示
+ const dedupeVl=maxDepth>0&&(()=>{
+  for(let depth=0;depth<maxDepth;depth++){
+   const merged={};
+   conns.forEach((c,i)=>{const path=paths[i];if(path.length<=depth)return;
+    const prefix=path.slice(0,depth+1),k=path[depth];
+    const cur=merged[k]||(merged[k]={paths:[],count:0,total:0});
+    if(!cur.paths.some(p=>p.join("\x00")===prefix.join("\x00")))cur.paths.push(prefix);
+    cur.count++;cur.total+=c.total});
+   let vals=Object.values(merged);
+   if(selPaths)vals=vals.filter(f=>inSel(f.paths)||f.paths.some(path=>
+    selPaths.some(sp=>path.length===sp.length+1&&sp.every((n,j)=>path[j]===n))));
+   if(vals.length!==1||vals[0].count!==conns.length||vals[0].total!==total)return false}
+  return true})();
  const delayOf=name=>{
   if(measuredDelay(name))return measuredDelay(name);
   const nodes=(liveFull&&liveFull.proxies&&liveFull.proxies.nodes)||{};
@@ -3945,9 +4152,11 @@ function renderLiveChain(){
     `<button type="button" data-switch="${esc(n.name)}" data-switch-group="${esc(target)}" class="${tInfo.now===n.name?"on":""}">${esc(n.name)}${n.delay?" "+n.delay+"ms":""}</button>`).join("")}</div>`};
  const _smartGroups=new Set();
  if(isSmartGroup(st.group))_smartGroups.add(st.group);
- let cols=`<div class="chain-col"><div class="chain-item"><div class="chain-node root ${isSmartGroup(st.group)?"has-smart-badge":""}" data-chain-path="[]"${isSmartGroup(st.group)?' data-smart-link="1"':""}>
+ const _rootBadge=groupTypeBadgeHtml(st.group);
+ const _rootNow=isAutoGroup(st.group)?(liveGroupInfo(st.group)||{}).now||"":"";
+ let cols=`<div class="chain-col"><div class="chain-item"><div class="chain-node root ${_rootBadge?"has-smart-badge has-type-badge":""}" data-chain-path="[]"${isSmartGroup(st.group)?' data-smart-link="1"':""}>
    <div class="nm">${iconHtml(st.group)}<span>${esc(st.group)}</span></div>
-   <div class="vl">${conns.length} conns · ${fmt(total)}</div>${isSmartGroup(st.group)?`<span class="smart-side">${smartBadgeHtml()}</span>`:""}</div></div></div>`;
+   <div class="vl">${conns.length} conns · ${fmt(total)}${_rootNow?" · 当前 "+esc(_rootNow):""}</div>${_rootBadge?`<span class="smart-side">${_rootBadge}</span>`:""}</div></div></div>`;
  for(let depth=0;depth<maxDepth;depth++){
   const merged={};
   conns.forEach((c,i)=>{
@@ -3976,12 +4185,16 @@ function renderLiveChain(){
    const _sg=isGroup?"":smartAncestor(_anc);
    if(isGroup&&isSmartGroup(it.name))_smartGroups.add(it.name);
    if(_sg)_smartGroups.add(_sg);
-   const _side=isGroup&&isSmartGroup(it.name)?`<span class="smart-side">${smartBadgeHtml()}</span>`
+   const _badge=isGroup?groupTypeBadgeHtml(it.name):"";
+   const _side=_badge?`<span class="smart-side">${_badge}</span>`
     :_sg?`<span class="smart-side">${smartWeightHtml(_sg,it.name)}${smartDemoteHtml(_sg,it.name)}</span>`:"";
    const _link=(isGroup&&isSmartGroup(it.name))||!!_sg;
-   return `<div class="chain-item ${sw?"has-switch":""}"><div class="chain-node ${cls} ${isSel?"sel":""} ${inSel(it.paths)?"":"dim"} ${_sg?"has-smart-side":isGroup&&isSmartGroup(it.name)?"has-smart-badge":""}" data-chain-path="${esc(JSON.stringify(it.paths))}" data-proxy="${it.proxy}" data-direct="${it.direct}"${_link?' data-smart-link="1"':""} role="button" tabindex="0">
+   const _trailing=st.dim==="device"&&isGroup&&isSmartGroup(it.name)
+    &&it.paths.some(path=>path.length===depth+1);
+   const _dedupe=dedupeVl&&(isGroup||(st.dim==="device"&&depth===0));
+   return `<div class="chain-item ${sw?"has-switch":""}"><div class="chain-node ${cls} ${isSel?"sel":""} ${inSel(it.paths)?"":"dim"} ${_dedupe?"dedupe-center":""} ${_sg?"has-smart-side":_badge?"has-smart-badge has-type-badge":""}" data-chain-path="${esc(JSON.stringify(it.paths))}" data-proxy="${it.proxy}" data-direct="${it.direct}" data-total="${it.total}"${_sg?` data-smart-node="${esc(it.name)}"`:""}${_link?' data-smart-link="1"':""}${_trailing?' data-smart-trailing="1"':""} role="button" tabindex="0">
     <div class="nm">${iconHtml(it.name)}<span>${esc(it.name)}</span></div>
-    <div class="vl">${it.conns.length} conns · ${fmt(it.total)}${st.dim==="device"?"":delayHtml(delayTarget(it.name),d,"","",!isGroup)}</div>
+    ${dedupeVl&&(isGroup||(st.dim==="device"&&depth===0))?'<div class="vl vl-empty" aria-hidden="true">&nbsp;</div>':`<div class="vl">${it.conns.length} conns · ${fmt(it.total)}${isGroup&&isAutoGroup(it.name)&&(liveGroupInfo(it.name)||{}).now?" · 当前 "+esc(liveGroupInfo(it.name).now):""}${st.dim==="device"?"":delayHtml(delayTarget(it.name),d,"","",!isGroup)}</div>`}
     ${_side}
     </div>${sw}</div>`}).join("")
    :'<div class="chain-empty">当前无连接</div>')
@@ -4003,7 +4216,7 @@ function renderLiveChain(){
    <span class="meta">实时${dimName} · 当前连接 ${conns.length} conns · 当前流量 ${fmt(total)} · 本次累计 ${fmt((liveCum[st.dim+"|"+st.group]||{}).total||0)}</span><span class="spacer"></span>
    <button type="button" class="time-btn" id="chainClose">关闭</button></div>
   <div class="chain-map"><svg class="chain-svg live" id="chainSvg"></svg>
-   <div class="chain-cols" id="chainCols">${cols}</div></div>
+   <div class="chain-cols${st.dim==="device"&&cols.includes('data-smart-trailing="1"')?" device-trailing":""}" id="chainCols">${cols}</div></div>
   ${_smartGroups.size?'<div class="smart-note chain-smart-note">降权将影响该节点当前全部连接</div>':""}
 `;
  st._rendered=true;
@@ -4022,6 +4235,7 @@ function renderLiveChain(){
     if(liveGroupInfo(nm)){openGroupSelector(nm,()=>closePop());return}
     const ps0=JSON.parse(el.dataset.chainPath);
     const parent=ps0[0]&&ps0[0].length>1?ps0[0][ps0[0].length-2]:st.group;
+    if(isAutoGroup(parent)){const ps=ps0,same=selPaths&&selPaths.length===ps.length&&ps.every(p=>selPaths.some(sp=>sp.length===p.length&&sp.every((n,i)=>p[i]===n)));st.sel=same?null:ps;renderLiveChain();return} // 自动组下节点不切换，只点选
     openGroupSelector(parent,()=>closePop());return}
    const ps=JSON.parse(el.dataset.chainPath);
    const same=selPaths&&selPaths.length===ps.length&&
@@ -4041,6 +4255,7 @@ function renderLiveChain(){
   e.stopPropagation();
   liveAction({action:"close_conn",id:b.dataset.closeConn})});
  bindDelayButtons($("chainPanel"));bindSmartDemote($("chainPanel"));
+ layoutDedupeNames($("chainPanel"));
  _smartGroups.forEach(g=>loadSmartUsage(g,$("chainPanel")));
  requestAnimationFrame(()=>{drawChainLines();
   const cols=$("chainCols");if(cols)cols.scrollLeft=_prevScroll;
@@ -4149,6 +4364,14 @@ function adoptNodeDisplay(v,fromSave){
 
 /* v0.8.46 Smart 徽章/权重/降权：权重文字原样对应 Smart 策略组徽章 */
 function isSmartGroup(name){const g=liveGroupInfo(name);return !!(g&&(g.type||"").toLowerCase()==="smart")}
+/* v0.8.63 类型徽章短名：URL-Test->Auto、Fallback->Fallback、Load-Balance->Balance，Smart 照常；Selector 不标 */
+function groupTypeBadgeLabel(name){const g=liveGroupInfo(name);if(!g)return "";
+ const t=String(g.type||g.type_label||"").toLowerCase().replace(/[-_ ]/g,"");
+ return {smart:"Smart",urltest:"Auto",fallback:"Fallback",loadbalance:"Balance"}[t]||""}
+function isAutoGroup(name){return ["Auto","Fallback","Balance"].includes(groupTypeBadgeLabel(name))} // 自动组不给切换
+function canSwitchGroup(name){return !!liveGroupInfo(name)&&!isAutoGroup(name)}
+function groupTypeBadgeHtml(name){const l=groupTypeBadgeLabel(name);
+ return l?`<span class="smart-badge group-type-badge" data-group-type="${l}">${l}</span>`:""}
 function smartAncestor(ancestors){for(let i=(ancestors||[]).length-1;i>=0;i--)if(isSmartGroup(ancestors[i]))return ancestors[i];return ""}
 function smartBadgeHtml(){return `<span class="smart-badge">Smart</span>`}
 function smartWeightHtml(group,node){
@@ -4250,12 +4473,13 @@ function openGroupSelector(group,backFn){
  const info=liveGroupInfo(group);
  if(!info){alert("未找到策略组「"+group+"」");return}
  const opts=sortedNodeOpts(info.all||[],group);
- $("popPanel").innerHTML=`<div class="chain-head">${popBackStack.length?'<button type="button" class="tool-btn pop-back" id="popBack">‹ 返回</button>':""}<h2>${iconHtml(group)}${esc(group)}</h2>
+ const _auto=isAutoGroup(group);
+ $("popPanel").innerHTML=`<div class="chain-head">${popBackStack.length?'<button type="button" class="tool-btn pop-back" id="popBack">‹ 返回</button>':""}<h2>${iconHtml(group)}${esc(group)}${groupTypeBadgeHtml(group)}</h2>
   <span class="meta">${esc(info.type_label||(info.type||"").toLowerCase())} · <span title="可用/总">${info.alive??(info.all||[]).filter(n=>n.alive===true).length}/${info.members??(info.all||[]).length}</span> · 当前 ${esc(info.now||"--")}${chainHtml(info.now_dialer_proxy)}</span><span class="spacer"></span>
   <button type="button" class="tool-btn" id="delayAllBtn">测速全部</button>
   <button type="button" class="tool-btn" id="popClose">关闭</button></div>
   <div class="sel-grid">${opts.length?opts.map(n=>`
-   <div class="sel-item node-card ${info.now===n.name?"on":""} ${isSubgroup(n.name)?"subgroup-card":""}" data-sel="${esc(n.name)}"${isSubgroup(n.name)?` data-subgroup="${esc(n.name)}" data-subgroup-parent="${esc(group)}" title="切换到 ${esc(n.name)}"`:""}>
+   <div class="sel-item node-card ${info.now===n.name?"on":""} ${isSubgroup(n.name)?"subgroup-card":""} ${_auto?"auto-readonly":""}" data-sel="${esc(n.name)}"${isSubgroup(n.name)?` data-subgroup="${esc(n.name)}" data-subgroup-parent="${esc(group)}" title="切换到 ${esc(n.name)}"`:""}>
     ${iconHtml(n.name)?`<span class="sel-icon">${iconHtml(n.name)}</span>`:""}
     <span class="node-main"><span class="sn" title="${esc(n.name)}">${esc(n.name)}</span>${nodeMetaHtml(n,!isMobile())}</span>
     ${nodeSideHtml(n,group,(smartUsageCache[group]||{})[n.name])}
@@ -4266,6 +4490,7 @@ function openGroupSelector(group,backFn){
  $("popPanel").querySelectorAll("[data-sel]").forEach(el=>el.onclick=async e=>{
   if(e.target.closest("[data-delay]"))return;
   const name=el.dataset.sel;
+  if(_auto)return; // 自动组只看当前节点/测速，不手动切换
   // 已打开一级选择页后，内部二级行是切换一级出口，不再打开下级；
   // 查看二级内部只从未展开卡片的当前二级图标/名称进入。
   if(name===info.now)return;
@@ -4475,7 +4700,7 @@ function bindAllGroups(root,embedded){
   // 一级已展开后，内部二级行只切换一级出口，不展开下级；
   // 查看二级内部只从未展开一级卡的当前二级图标/名称进入。
   const info=liveGroupInfo(group);
-  if(!info||name===info.now)return;
+  if(!info||name===info.now||!canSwitchGroup(group))return;
   const r=await liveAction({action:"switch_proxy",group,name},null,false,true);
   if(r&&r.ok){info.now=name;info.now_dialer_proxy=dialerOfName(name);
    // 在二级展开卡内切换二级出口时保持展开；切换一级出口才清掉旧二级上下文
@@ -4649,15 +4874,29 @@ $("customBgDelete").onclick=async()=>{
 function syncMobileNav(){
  const nav=$("mobileNav");if(!nav)return;
  const standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
- if(!isMobile()||!standalone){nav.style.top="";return}
+ if(!isMobile()||!standalone){nav.style.removeProperty("top");nav.style.removeProperty("bottom");return}
  const portrait=(window.innerHeight||0)>=(window.innerWidth||0);
- const h=Math.max(window.innerHeight||0,(window.visualViewport&&window.visualViewport.height)||0,
-  portrait&&window.screen?window.screen.height:0);
- if(h>0)nav.style.top=Math.max(0,h-nav.offsetHeight)+"px"}
+ const layoutH=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
+ const visualH=window.visualViewport?window.visualViewport.height+window.visualViewport.offsetTop:0;
+ const screenH=portrait&&window.screen?window.screen.height:0;
+ /* v0.8.57 导航锚定物理屏底：v0.8.55 封顶 min(物理屏高,布局高+安全区) 在内容不满一屏时
+    布局/可视高随内容变小，把底边拉高、导航上移留空白；内容铺满时布局高达到屏高才贴底。
+    现竖屏主屏幕全屏底边恒为 screen.height（内容铺满时验证正确的同一高度），不看内容高度。
+    切底真因是导航高少算安全区：导航高按 49+安全区兜底测量，完整显示不切底。 */
+ const probe=document.createElement("div");
+ probe.style.cssText="position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)";
+ document.body.appendChild(probe);
+ const safeB=parseFloat(getComputedStyle(probe).paddingBottom)||0;probe.remove();
+ const navH=Math.max(nav.offsetHeight||0,49+safeB);
+ const bottomEdge=screenH||Math.max(layoutH,visualH);
+ if(bottomEdge>0&&isFinite(bottomEdge)){nav.style.setProperty("bottom","auto","important");
+  nav.style.setProperty("top",Math.max(0,bottomEdge-navH)+"px","important")}}
 window.addEventListener("resize",syncMobileNav);
 window.addEventListener("orientationchange",()=>setTimeout(syncMobileNav,60));
-if(window.visualViewport)window.visualViewport.addEventListener("resize",syncMobileNav);
-syncMobileNav();
+window.addEventListener("pageshow",syncMobileNav);
+if(window.visualViewport){window.visualViewport.addEventListener("resize",syncMobileNav);
+ window.visualViewport.addEventListener("scroll",syncMobileNav)}
+syncMobileNav();setTimeout(syncMobileNav,60);setTimeout(syncMobileNav,300);
 $("cardOpacity").oninput=e=>{cardOpacity=+e.target.value;lookDirty=true;markDirty("look");applyLook()};
 
 /* v0.8.34 首次启动与数据导出恢复 */
@@ -4854,6 +5093,7 @@ function resetMobileLiveGroupPage(){
  rowsSig.group="";mountRouteSegs(document)}
 function setMobilePage(page,fromSwipe){
  if(!mobilePages().includes(page))page="1";
+ if(page!==mobilePage)collapseMobileLiveExpand(); // v0.8.51 切导航自动收起，切回是收起状态
  if(page==="2")resetMobileLiveGroupPage();
  if(page==="5"&&mobilePage!=="5")settingsReturnPage=mobilePage;
  mobileScroll[mobilePage]=window.scrollY;
@@ -4864,7 +5104,7 @@ function setMobilePage(page,fromSwipe){
  if(page==="5"){openSettings()}
  else{$("overlay").classList.remove("open");
   requestAnimationFrame(()=>window.scrollTo(0,mobileScroll[page]||0));drawTrend()}
- syncMobileTop();
+ syncMobileTop();syncMobileNav();requestAnimationFrame(syncMobileNav);
  if(page==="8"){pollLive(true).then(()=>renderMobileProviders(true))}
  // 实时+设置全部时，导航点策略组直接进全部策略组画面
  if(typeof syncMobileAllGroups==="function")syncMobileAllGroups(page==="2");
@@ -4887,15 +5127,32 @@ function closeMobileAllExpandedOutside(){
   setTimeout(()=>{if(mobileAllClosing===name&&mobileAllExpanded===name){
    mobileAllClosing="";mobileAllExpanded="";mobileSubPath=[];rerender()}},200);return}
  mobileAllExpanded="";mobileSubPath=[];rerender()}
+function mobileExpandScrollShouldCollapse(startY,curY){
+ // v0.8.61 安全区：展开卡片（含被点行）上下各留 96px 余量，区内滑动不收；
+ // 展开在屏幕下方/上方未完全露出时，朝展开方向自然滑动去看它也不收，
+ // 只有展开已完整可见、且在安全区外滑动才收。旧判定只看落点元素，
+ // 展开在下方时手指落在上方列表上滑就被误判为区域外而收起。
+ const els=[...document.querySelectorAll(".list-row.open,[data-mexpand]")];
+ if(!els.length)return true;
+ let top=Infinity,bottom=-Infinity;
+ els.forEach(el=>{const r=el.getBoundingClientRect();
+  if(r.height){top=Math.min(top,r.top);bottom=Math.max(bottom,r.bottom)}});
+ if(!isFinite(top))return true;
+ const M=96;
+ if(startY>=top-M&&startY<=bottom+M)return false;
+ const vh=window.innerHeight||0,dy=curY-startY;
+ if(bottom>vh&&dy<0)return false; // 展开在下方，上滑把展开滑进屏幕
+ if(top<0&&dy>0)return false; // 展开在上方，下滑把展开滑回来
+ return true}
 function closeMobileGroupExpandOutside(){
  const st=mobileExpand;
- if(!st||st.dim!=="group"||st.closing)return;
- if(mobilePrefs.anim){st.closing=true;renderRows("group");
-  setTimeout(()=>{if(mobileExpand===st){mobileExpand=null;renderRows("group")}},240);return}
- mobileExpand=null;renderRows("group")}
+ if(!st||st.mode!=="live"||!["group","node"].includes(st.dim)||st.closing)return;
+ if(mobilePrefs.anim){st.closing=true;renderRows(st.dim);
+  setTimeout(()=>{if(mobileExpand===st){mobileExpand=null;delete rowsSig[st.dim];renderRows(st.dim)}},240);return}
+ collapseMobileLiveExpand()}
 document.addEventListener("click",e=>{
  if(!isMobile()||!(e.target instanceof Element))return;
- if(e.target.closest(".m-group-card.expanded,[data-allgroup],.list-row.group-row.open,[data-mexpand=\"group\"]"))return;
+ if(e.target.closest(".m-group-card.expanded,[data-allgroup],.list-row.open,[data-mexpand]"))return;
  if(e.target.closest("button,input,select,textarea,a,[role=\"button\"],header,#mobileNav,.overlay"))return;
  closeMobileAllExpandedOutside();
  closeMobileGroupExpandOutside()});
@@ -4914,9 +5171,20 @@ document.addEventListener("touchstart",e=>{
   &&!$("chainOverlay").classList.contains("open")
   ?{y:t.clientY,dy:0}:null;
  pulling=false},{passive:true});
+document.addEventListener("wheel",e=>{
+ if(!isMobile()||!(e.target instanceof Element))return;
+ if(e.target.closest(".list-row.open,[data-mexpand],#mobileNav,header,.overlay,.pop-overlay,.chain-overlay"))return;
+ if(!mobileExpandScrollShouldCollapse(e.clientY,e.clientY-(e.deltaY>0?20:-20)))return;
+ closeMobileGroupExpandOutside()},{passive:true});
 document.addEventListener("touchmove",e=>{
  if(!isMobile()||e.touches.length!==1)return;
  const t=e.touches[0];
+ // v0.8.61 展开安全区外滑动自动收起；安全区内、或朝未露出的展开滑动不误收
+ if(touchStart&&Math.abs(t.clientY-touchStart.y)>14
+    &&touchStart.target instanceof Element
+    &&!touchStart.target.closest("#mobileNav,header,.overlay,.pop-overlay,.chain-overlay")
+    &&mobileExpandScrollShouldCollapse(touchStart.y,t.clientY))
+  closeMobileGroupExpandOutside();
  if(pullState&&window.scrollY<=0){
   const dy=t.clientY-pullState.y;
   const dx0=t.clientX-(touchStart?touchStart.x:t.clientX);

@@ -394,7 +394,7 @@ def test_v081_provider_filter_dns_and_log_timeout():
         beacon.mihomo_api = orig
     assert out["configs"]["dns_mode"] == "Fake-IP", out["configs"]
     assert "superLiveSync" in html and "位置冻住" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v082_delay_extra_device_tree_and_dns_host():
     # 延迟在 extra[url].history
@@ -431,7 +431,7 @@ def test_v082_delay_extra_device_tree_and_dns_host():
     finally:
         beacon.mihomo_api = orig
     assert out["configs"]["dns_mode"] == "Fake-IP"
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v083_group_rates_and_hit_rules():
     beacon._live_prev.clear(); beacon._live_prev_ts[0] = 0
@@ -564,7 +564,7 @@ def test_v085_delay_all_group_endpoint_and_rule_route():
     assert out["configs"]["version"] == "alpha-test"
     assert out["configs"]["memory_inuse"] == 12345678
     assert out["configs"]["uptime_sec"] is None or out["configs"]["uptime_sec"] >= 0
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v086_live_payload_snapshot_never_blocks():
@@ -618,7 +618,7 @@ def test_v086_live_payload_snapshot_never_blocks():
     assert 'setHtml("labDirect","当前连接数")' in html
     assert 'setHtml("labTotal","存活节点")' in html
     assert "AbortController" in html and "livePolling" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v087_auto_cats_purged_batch_edit_memory_uptime():
@@ -661,7 +661,7 @@ def test_v087_auto_cats_purged_batch_edit_memory_uptime():
         assert beacon._fetch_memory(timeout=2)["inuse"] == 12345678
     finally:
         beacon.urllib.request.urlopen = orig_urlopen
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v087_rule_mindmap_card_layout_delay_params():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"),
@@ -710,7 +710,7 @@ def test_v087_rule_mindmap_card_layout_delay_params():
     finally:
         beacon.mihomo_api = orig
         beacon._measured_delays.clear()
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v087_pop_back_global_category_order_provider_bar():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"),
@@ -739,7 +739,7 @@ def test_v087_pop_back_global_category_order_provider_bar():
     assert "background:${barColor}" in html
     # 此前修复保留
     assert "GROUP_CATS" in html and "data-rule-key" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v087_provider_state_rate_heat_dot_direct_region():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"),
@@ -781,7 +781,7 @@ def test_v087_provider_state_rate_heat_dot_direct_region():
     snap = beacon._update_live([conn("r1", 100, 300), conn("r2", 50, 150, chains=("DIRECT",))], {}, ts=4001)
     assert snap["rates"]["proxy_up"] == 100 and snap["rates"]["proxy_down"] == 300
     assert snap["rates"]["direct_up"] == 50 and snap["rates"]["direct_down"] == 150
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v087_mobile_overflow_search_rate_icons_top_theme():
@@ -807,7 +807,7 @@ def test_v087_mobile_overflow_search_rate_icons_top_theme():
     assert 'mobilePrefs.theme==="night"?"#000000":"#ffffff"' in html
     assert 'tc.setAttribute("content",topColor)' in html
     assert "html.live-top{background:#8fb8e8}" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v088_mobile_expand_region_swipe_pull_offline():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"),
@@ -853,7 +853,7 @@ def test_v088_mobile_expand_region_swipe_pull_offline():
     assert 'id="pullRefresh"' in html and "松开刷新" in html and "刷新中…" in html
     assert 'id="offlineBar"' in html and "已离线，显示上次数据" in html
     assert 'window.addEventListener("offline",updateOffline)' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v088_mobile_settings_only_mobile_day_night():
@@ -886,7 +886,7 @@ def test_v088_mobile_settings_only_mobile_day_night():
     # 手机默认模式存路由器并回读；其余手机偏好仍存本机
     assert "readMobileControls();saveMobilePrefs();applyMobilePrefs();applyLook();" in html
     assert "await saveMobileDefaultMode()" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v088_mobile_top_dot_no_search_time_usable():
@@ -920,7 +920,7 @@ def test_v088_mobile_top_dot_no_search_time_usable():
     assert "body.m-night #mobileTime select" in html
     assert "body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}" in html
     assert "main{padding-bottom:18px}" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v088_mobile_cards_region_no_map_group_cats_sync():
@@ -946,7 +946,7 @@ def test_v088_mobile_cards_region_no_map_group_cats_sync():
          "keep_empty": ["空类"]})
     assert out["members"] == {"常用": ["Google", "HKG"], "空类": []}
     assert out["keep_empty"] == ["空类"] and out["version"] == 0
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v088_mobile_live_groups_setting():
@@ -960,7 +960,7 @@ def test_v088_mobile_live_groups_setting():
     assert 'mobilePrefs.liveGroups=b.dataset.mlivegroups' in html
     assert 'if(dim==="group"&&isMobile()&&route!=="active")' in html
     assert 'rows=rows.filter(r=>r.total>0)' in html  # 排行只留有流量，全部走独立画面
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v088_web_bar_nowrap_alive_category_settings():
@@ -1008,7 +1008,7 @@ def test_v088_web_bar_nowrap_alive_category_settings():
     g = [x for x in out["groups"] if x["name"] == "G"][0]
     assert g["members"] == 5 and g["alive"] == 2  # A + SUB(E可用)；B/C/未知不算
     assert [n["alive"] for n in g["all"]] == [True, False, False, True, False]
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v088_delay_thresholds_setting_sync():
@@ -1029,7 +1029,7 @@ def test_v088_delay_thresholds_setting_sync():
     assert beacon.normalize_delay_thresholds({"green": 100, "yellow": 250}) == {"green": 100, "yellow": 250}
     assert beacon.normalize_delay_thresholds({"green": 500, "yellow": 400}) == {"green": 500, "yellow": 501}
     assert beacon.normalize_delay_thresholds({"green": "x", "yellow": -1}) == {"green": 150, "yellow": 151}
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v088_all_group_card_now_node_type():
@@ -1054,7 +1054,7 @@ def test_v088_all_group_card_now_node_type():
     assert by_name["备用"]["now_type"] == "Trojan"
     assert by_name["备用"]["all"][0]["type_label"] == "Trojan"
     assert by_name["直连组"]["now_type"] == "Direct"
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v088_smart_node_meta_and_fixed_restore():
@@ -1105,7 +1105,7 @@ def test_v088_smart_node_meta_and_fixed_restore():
     assert "fixed_cleared" in html and "测速后恢复" in open(
         os.path.join(os.path.dirname(__file__), "..", "app", "beacon.py"),
         encoding="utf-8").read()
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v089_mobile_top_controls_total_and_dim():
@@ -1135,7 +1135,7 @@ def test_v089_mobile_top_controls_total_and_dim():
     node = tree["tree"]["children"][0]["children"][0]
     assert (node["up"], node["down"], node["total"]) == (100, 200, 300)
     assert node["domains"][0]["up"] == 40 and node["domains"][0]["down"] == 60
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v089_mobile_chain_sibling_select_hides_others_and_domains():
@@ -1161,7 +1161,7 @@ def test_v089_mobile_chain_sibling_select_hides_others_and_domains():
     assert "animated:false,chainSel:null" in html
     assert "JSON.stringify(mobileExpand.chainSel||null)" in html
     assert "st.chainSel=null;selPaths=null" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v089_mobile_all_groups_nav_two_per_row_expanded_full_width():
@@ -1196,7 +1196,7 @@ def test_v089_mobile_all_groups_nav_two_per_row_expanded_full_width():
     assert 'action:"switch_proxy",group,name' in html
     # 弹窗打开全部策略组时同为两列展开整行（all-groups-grid 共用）
     assert html.count('class="sel-grid all-groups-grid"') == 2
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v089_mobile_settings_close_restores_page_and_nav_selection():
@@ -1212,7 +1212,7 @@ def test_v089_mobile_settings_close_restores_page_and_nav_selection():
     assert "const page=settingsReturnPage||(mobilePage!==\"5\"?mobilePage:mobilePrefs.defaultPage);" in html
     assert "settingsReturnPage=null;setMobilePage(page,false)" in html
     assert 'x.className=x.dataset.mpage===page?"on":""' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v089_group_category_add_actually_saves():
@@ -1222,7 +1222,7 @@ def test_v089_group_category_add_actually_saves():
     assert 'id="newCat"' not in html and "data-catcheck" not in html
     assert "pushGroupCats" not in html and "saveGroupCatMembers" not in html
     assert "await ensureFull(); // 任何入口都补齐策略组数据，固定分类按配置现算" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0810_ten_items_local():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"),
@@ -1259,13 +1259,13 @@ def test_v0810_ten_items_local():
     assert 'class="brand-icon"' in html
     assert 'stroke="#e2e8f0"' not in beacon.FAVICON
     assert 'fill="#ffffff"' not in beacon.FAVICON
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0811_bilingual_node_group_mobile_and_category_fix():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"), encoding="utf-8").read()
     src = open(os.path.join(os.path.dirname(__file__), "..", "app", "beacon.py"), encoding="utf-8").read()
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     # 双语两端、英文简洁不溢出、原有英文词保留
     assert 'id="langBtn"' not in html and 'id="mLangSeg"' in html and 'id="langSeg"' in html
     assert 'function applyLanguage' in html and 'body.lang-en' in html
@@ -1295,7 +1295,7 @@ def test_v0811_bilingual_node_group_mobile_and_category_fix():
 
 def test_v0812_desktop_group_card_delay_inside():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"), encoding="utf-8").read()
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     assert "@media(min-width:701px)" in html
     assert ".all-groups-grid{grid-auto-rows:1fr;align-items:stretch}" in html
     assert ".sel-item.group-card{height:100%;min-height:94px;box-sizing:border-box;overflow:hidden" in html
@@ -1307,7 +1307,7 @@ def test_v0812_desktop_group_card_delay_inside():
 
 def test_v0812_node_head_dropdown_close_and_categories():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"), encoding="utf-8").read()
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     # 返回与标题/右侧按钮垂直对齐
     assert ".chain-head{min-height:36px;align-items:center}" in html
     assert ".pop-back{height:32px;display:inline-flex;align-items:center" in html
@@ -1548,7 +1548,7 @@ def test_v0813_rule_group_hits_cumulative():
     # 策略命中卡只图标+名称，不显示「N 条 · 流量」小字；规则命中小字保留
     assert "${h.count} 条 · ${fmt(h.total)}" not in html
     assert '<span class="group-hit-main"><span class="rn">${esc(h.key)}</span></span>' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0813_mobile_nav_icon_only():
@@ -1568,7 +1568,7 @@ def test_v0813_mobile_nav_icon_only():
     # 固定高度/底部/安全区不变
     assert '--mobile-nav-h:42px' in html and 'env(safe-area-inset-bottom)' in html
     assert '#mobileNav button{height:34px!important' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0813_mobile_group_outside_tap_collapse_and_lower_nav():
@@ -1586,7 +1586,7 @@ def test_v0813_mobile_group_outside_tap_collapse_and_lower_nav():
     assert '#mobileNav button{height:34px!important;min-height:34px!important;max-height:34px!important' in html
     assert 'top:calc(100dvh - var(--mobile-nav-h) - var(--mobile-nav-bottom))!important' in html
     assert 'env(safe-area-inset-bottom)' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0813_mobile_default_mode_router_sync_and_cache_version():
@@ -1629,7 +1629,7 @@ def test_v0813_mobile_default_mode_router_sync_and_cache_version():
     assert "readMobileControls()" in html
     # 导航新代码明确 42px，缓存版本随首页一起校验
     assert "--mobile-nav-h:38px;--mobile-nav-gap:6px" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0813_rate_summary_no_jitter():
@@ -1715,7 +1715,7 @@ def test_v0814_super_map_rule_ledger_and_frontend_desktop_only():
 
     assert '#mobileActions .clear-btn,.card-head .clear-btn{font-size:0!important' in html
     assert 'id="mobileClear" title="清空" aria-label="清空"></button>' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0815_super_routes_language_rules_mobile_blank_uptime():
@@ -1742,7 +1742,7 @@ def test_v0815_super_routes_language_rules_mobile_blank_uptime():
     assert 'liveAction({action:"switch_proxy",group,name},null,false,true)' in html
     # 运行时间不再读外部监控：无 data.cgi、无专用环境变量
     assert 'data.cgi' not in src and 'BEACON_CORE_UPTIME' not in src
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0816_super_collage_fill_repeat_gradient_and_routes():
@@ -1791,7 +1791,7 @@ def test_v0816_super_collage_fill_repeat_gradient_and_routes():
     # 策略组/二级策略有原图标才显示；没有不补默认、不留图标占位
     assert 'return icons[node.name]?iconHtml(node.name):""' in html
     assert '${icon?`<span class="super-icon">${icon}</span>`:""}' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0817_super_no_glow_no_invented_icons_routes_and_contrast():
@@ -1826,7 +1826,7 @@ def test_v0817_super_no_glow_no_invented_icons_routes_and_contrast():
     assert 'if(selected||centered)return{background:"#26313f",color:"#fff",border:"transparent"}' in html
     assert "card.style.color=style.color" in html and "card.style.borderColor=style.border" in html
     assert ".super-sub{display:block;min-width:0;max-width:100%;color:inherit;opacity:.88" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0818_super_outline_hide_solid_dot_legend_brand_and_active_route():
@@ -1880,7 +1880,7 @@ def test_v0818_super_outline_hide_solid_dot_legend_brand_and_active_route():
     assert "const needsLive=()=>anyLive();" in html
     assert 'function routeQuery(key){return routeFor(key)==="active"?"all":routeFor(key)}' in html
     assert "mountRouteSegs(document);\n updateBadge();applyLook()}" in html  # 切模式刷新选项
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0818_super_center_dimension_legend():
@@ -1904,7 +1904,7 @@ def test_v0818_super_center_dimension_legend():
     assert "centerCells" in layout and "dist(a)-dist(b)" in layout
     assert "otherNodes[repeatIdx++%otherNodes.length]" in layout
     assert "ordered[repeatIdx++%count]" not in layout  # 重复填充不再含居中维度
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0818_super_click_card_centers_and_legend_follows():
@@ -1933,7 +1933,7 @@ def test_v0818_super_click_card_centers_and_legend_follows():
     assert "otherNodes[repeatIdx++%otherNodes.length]" in layout
     # 搜索命中也走同一居中选择逻辑
     assert "if(hit)superSelect(hit.id)" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0819_super_badge_selected_gap_and_mobile_active_no_dot():
@@ -1970,7 +1970,7 @@ def test_v0819_super_badge_selected_gap_and_mobile_active_no_dot():
     assert 'f==="active"?"● "' not in html
     assert '"● 活动"' not in html
     assert '["active","活动","#22c55e"]' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0820_super_center_black_colors_halo_toolbar_one_row():
@@ -2023,7 +2023,7 @@ def test_v0820_super_center_black_colors_halo_toolbar_one_row():
     ]:
         assert frag in html
     assert ".super-legend{position:absolute" not in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0821_device_domain_ledger_super_map_cleanup_and_live():
@@ -2093,7 +2093,7 @@ def test_v0821_device_domain_ledger_super_map_cleanup_and_live():
     assert "图标拼贴 · 点卡片看直接关联" not in html
     assert "Icon collage" not in html
     assert "实时完整路径：七维度任意两类直接连线，共21组" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0821_full_path_all_21_pairs_old_11_and_cleanup():
@@ -2168,7 +2168,7 @@ def test_v0821_full_path_all_21_pairs_old_11_and_cleanup():
         "SELECT key FROM hourly WHERE dim='full_path' ORDER BY hour_ts")]; c.close()
     assert kept == ["keep28", "keep27"]
     assert "entities[i][0]===entities[j][0]" in html and "slice(0,340)" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0822_active_disappears_mobile_group_click_and_default_active_page():
@@ -2190,7 +2190,7 @@ def test_v0822_active_disappears_mobile_group_click_and_default_active_page():
     assert 'mobileGroupViewOverride=null;routesLive.group="active";saveRoutes()' in html
     assert 'if(page==="2")resetMobileLiveGroupPage()' in html
     assert 'if(mobilePage==="2")resetMobileLiveGroupPage()' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0823_switch_proxy_closes_only_related_connections():
@@ -2222,7 +2222,7 @@ def test_v0823_switch_proxy_closes_only_related_connections():
         beacon.mihomo_api=old
     assert r["closed_connections"]==4
     assert [c[1] for c in calls if c[0]=="DELETE"]==["/connections/a","/connections/b","/connections/c","/connections/d"]
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0824_mobile_group_inline_switch_frozen_order():
@@ -2246,7 +2246,7 @@ def test_v0824_mobile_group_inline_switch_frozen_order():
     assert 'frozenOrder:activeFilteredRows(dim,rowsByDim[dim]||[]).map(r=>r.key)' in html
     assert '展开冻结排序：已有顺序不变，新组追加，消失组仍移除' in html
     assert 'st.chainOrder[depth]' in html and 'st.domainOrder' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0824_mobile_all_dims_history_dedupe_merge_freeze():
@@ -2264,7 +2264,7 @@ def test_v0824_mobile_all_dims_history_dedupe_merge_freeze():
     assert 'mobileExpand.dim===dim&&mobileExpand.frozenOrder' in html
     assert '各栏目展开冻结排序，历史同样' in html
     assert 'st.chainOrder[depth]' in html and 'st.domainOrder' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0825_unified_live_panel_basics():
@@ -2303,7 +2303,7 @@ def test_v0825_unified_live_panel_basics():
     assert 'dim==="group"&&isMobile()&&route!=="active"' in html
     assert 'const RANK_ROUTE_KEYS=["group","node","domain","device","map"]' in html
     assert 'data-routeseg="map"' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0826_mobile_root_open_black_card_overrides():
@@ -2318,7 +2318,7 @@ def test_v0826_mobile_root_open_black_card_overrides():
     assert '.list-row.m-top.m-root-open .num-total,.list-row.m-top.m-root-open .barwrap{display:none!important}' in html
     # 五栏目与历史共用 m-root-open，网页宽度不套用
     assert '@media(max-width:700px){\n .rank-card .list-row.m-top.m-root-open' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0827_device_hostname_merge_and_history_label():
@@ -2338,7 +2338,7 @@ def test_v0827_device_hostname_merge_and_history_label():
         assert beacon.device_of("192.168.2.51") == "MyPC"
         assert beacon.device_label("AA:BB:CC:DD:EE:01") == "MyPC"
         assert beacon.device_label("192.168.2.51") == "MyPC"
-        assert beacon.VERSION == "0.8.49"
+        assert beacon.VERSION == "0.8.63"
     finally:
         beacon.DATA = old_data
         del os.environ["BEACON_DHCP_LEASES"]
@@ -2360,7 +2360,7 @@ def test_v0828_history_top_and_mom():
     assert 'function momWindow(key)' in html and 'prevStart:a-(b-a)' in html  # v0.8.31 环比窗口改已走完整小时
     for el in ["ovProxyMom","ovDirectMom","ovTotalMom"]:
         assert f'id="{el}"' in html and f'$("{el}").innerHTML=htmls[' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0829_delay_latest_url_group_now_and_settings():
     beacon._measured_delays.clear(); beacon._measured_delay_at.clear()
@@ -2438,7 +2438,7 @@ def test_v0830_live_clears_mom_and_history_mom_top_right():
     assert 'cardMode("group")!=="live")renderRows("group")' in html
     assert ".main-card>div:first-child" not in html
     assert ".main-card>div:first-of-type" in html and ".main-card>div:last-of-type" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0830_trend_hot_groups_nodes_replace_heatmap():
     from pathlib import Path
@@ -2484,7 +2484,7 @@ def test_v0830_trend_hot_groups_nodes_replace_heatmap():
     assert 'const a=.12+Math.pow((r.total||0)/max,.5)*.88' in html
     assert 'fg=a>.55?"#fff":"#172033"' in html
     assert 'background:rgba(${rgb},${a.toFixed(3)})' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0830_hot_six_per_row_and_no_colored_card_borders():
     from pathlib import Path
@@ -2514,7 +2514,7 @@ def test_v0830_hot_six_per_row_and_no_colored_card_borders():
     assert ".chain-node.dom{background:#fff7ed;color:#2b3644;border-color:#fed7aa" in html
     assert ".m-chain-node.dom{background:#fff7ed;color:#2b3644;border-color:#fed7aa" in html
     assert ".domain-row:hover,.group-row:hover{border-color:#93c5fd" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0830_custom_calendar_centered():
     from pathlib import Path
@@ -2531,7 +2531,7 @@ def test_v0830_custom_calendar_centered():
     assert ".cal-actions{display:flex;justify-content:center" in html
     # 其他卡片下拉式时间选择器：菜单内日历满宽，同一套居中按钮
     assert ".time-menu{position:absolute" in html and "width:min(292px,calc(100vw - 28px))" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0830_header_controls_unified_fg():
     from pathlib import Path
@@ -2553,7 +2553,7 @@ def test_v0830_header_controls_unified_fg():
     assert '#mobileActions .clear-btn::before{opacity:1!important}' in html
     # 断开态仍红色警示，不被统一色覆盖
     assert '.badge.down{color:#d92d20' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0830_rate_heat_follows_route_selection():
     from pathlib import Path
@@ -2574,7 +2574,7 @@ def test_v0830_rate_heat_follows_route_selection():
     # 底部速率只显示所选类型，另一组占位隐藏保持布局不抖
     assert 'sel==="直连"\'?\' style="visibility:hidden" aria-hidden="true"\':""' in html or "visibility:hidden" in html
     assert html.count("visibility:hidden")>=2
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0830_super_toolbar_unified_height_close_rightmost():
@@ -2596,7 +2596,7 @@ def test_v0830_super_toolbar_unified_height_close_rightmost():
     assert ".super-toolbar .super-tool{display:inline-flex!important;align-items:center!important;justify-content:center!important" in html
     assert ".super-toolbar .super-legend i{flex:none!important;align-self:center!important}" in html
     assert "--super-control-h:40px" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0830_super_live_note_after_title():
@@ -2615,7 +2615,7 @@ def test_v0830_super_live_note_after_title():
     assert "superSetLiveNote(null)" in hist
     # 中英文同步：动态翻译词条
     assert '"实时连接":"Live"' in html and '"条连接":"conns"' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0830_mobile_batch_live_settings_history():
@@ -2673,7 +2673,7 @@ def test_v0830_mobile_batch_live_settings_history():
     assert '#trendHot .hist-top-grid{grid-template-columns:repeat(3,minmax(0,1fr))' in html
     assert 'openChainPanel(el.dataset.hotKey)' in html and 'openNodePanel(el.dataset.hotKey)' in html
     assert 'fg=a>.55?"#fff":"#172033"' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0830_mobile_rate_foot_no_overflow():
@@ -2690,7 +2690,7 @@ def test_v0830_mobile_rate_foot_no_overflow():
     # 防溢出规则只在手机媒体查询内（桌面固定槽不变）
     mobile=html.split("手机实时速率卡底部小字防溢出")[0]
     assert mobile.rfind("@media(max-width:700px)")>mobile.rfind("@media(min-width:701px)")
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0830_empty_frame_grace_no_activity_flash():
@@ -2724,7 +2724,7 @@ def test_v0830_empty_frame_grace_no_activity_flash():
     # 清空后恢复正常
     beacon._handle_data(frame([conn("flash2", 10, 100)]), "测试")
     assert len(beacon._live["connections"]) == 1
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0830_fixed_group_categories_by_config():
@@ -2778,7 +2778,7 @@ def test_v0830_fixed_group_categories_by_config():
     assert 'store.get("allCat","全部")' in html
     assert "adoptGroupCategoryTab(st.group_category_tab)" in html
     assert "adoptGroupCategoryTab(s.group_category_tab)" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0830_mobile_group_setting_priority_over_category_tab():
@@ -2848,7 +2848,7 @@ def test_v0830_only_three_card_types_frameless_others_kept():
     assert ".domain-row.open,.group-row.open{border-color:#93c5fd" in html
     assert ".group-dist{margin:-2px 0 10px;padding:13px 16px 9px;border:1px solid #dbeafe" in html
     assert "background:#fff7ed;border:1px solid #fed7aa;color:#9a3412" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0831_super_toolbar_no_overlap():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"),
@@ -2866,7 +2866,7 @@ def test_v0831_super_toolbar_no_overlap():
     # 窄宽收紧与高度40统一保持
     assert '@media(max-width:1500px)' in html and '@media(max-width:1250px)' in html
     assert 'height:40px!important;min-height:40px!important;max-height:40px!important' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_super_selected_no_outline():
@@ -2883,7 +2883,7 @@ def test_v0831_super_selected_no_outline():
     assert ".sel-item.on{border-color:#1677ff" in html
     assert ".prov-item.sel{opacity:1;border-color:#f59e0b" in html
     assert ".chain-node.sel{outline:3px solid rgba(22,119,255,.35)}" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0831_super_live_hides_time_range():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"),
@@ -2900,7 +2900,7 @@ def test_v0831_super_live_hides_time_range():
     for keep in ('id="superHistBtn"','id="superLiveBtn"','id="superReset"','id="superLegend"','id="superClose"'):
         assert keep in bar, keep
     assert 'height:40px!important;min-height:40px!important;max-height:40px!important' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_super_all_breathing_no_heartbeat():
@@ -2923,7 +2923,7 @@ def test_v0832_super_all_breathing_no_heartbeat():
     assert ".super-overlay:not(.live){background:linear-gradient(160deg,#fff7ed 0%,#fffaf3 48%,#ffedd5 100%)}" in html
     assert ".super-overlay.live{--super-card-bg:#f5f9ff;background:linear-gradient(160deg,#eff6ff 0%,#f8fbff 48%,#dbeafe 100%)}" in html
     assert ".super-node.selected .super-card,.super-node.centered .super-card{background:#26313f;border:0;color:#fff;outline:none;box-shadow:none}" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_super_breath_frequency_mapping_and_sources():
@@ -2968,7 +2968,7 @@ def test_v0832_super_breath_frequency_mapping_and_sources():
                  "背景光晕透明度 .45–.82、缩放 .94–1.05，选中光泽透明度 .18–.55"):
         assert frag in readme
     assert "超级导图背景全改呼吸，取消选中/未选中心跳区别" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_mobile_history_mom_aligned():
@@ -2983,7 +2983,7 @@ def test_v0831_mobile_history_mom_aligned():
     assert 'body[data-global-mode="live"] .ov-mom{display:none!important}' in html
     for el in ("ovProxyMom","ovDirectMom","ovTotalMom"):
         assert f'$("{el}").innerHTML=htmls[' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_mom_no_label_word():
@@ -2996,7 +2996,7 @@ def test_v0831_mom_no_label_word():
     assert "${arrow} ${shown}%" in body and "Math.abs(pct)>999" in body
     # 对齐：标题行内同一基线
     assert ".main-card .lab{align-items:baseline}" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_hot_icon_no_white_background():
@@ -3009,7 +3009,7 @@ def test_v0831_hot_icon_no_white_background():
     # 同类彩色卡图标同样处理
     assert ".group-hit-cell .gicon{background:transparent;mix-blend-mode:normal}" in html
     assert ".super-node .super-icon .gicon{background:transparent;mix-blend-mode:normal}" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_hot_card_icon_left_text_aligned():
@@ -3027,7 +3027,7 @@ def test_v0831_hot_card_icon_left_text_aligned():
     # 文字不溢出：名称/流量省略号规则保留
     assert ".hist-top-cell .rn{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" in html
     assert ".hist-top-cell .rv{display:block;font-size:10px;opacity:.85;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_hot_traffic_small_text():
@@ -3041,7 +3041,7 @@ def test_v0831_hot_traffic_small_text():
     assert "#trendHot .hist-top-cell{display:flex;align-items:center;gap:9px}" in html
     assert "#trendHot .hot-text{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;text-align:left}" in html
     assert "#trendHot .gicon{width:30px;height:30px" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_rank_row_no_orange_outline_flash():
@@ -3052,7 +3052,7 @@ def test_v0831_rank_row_no_orange_outline_flash():
     # 点击打开详情先清除联动高亮，不残留
     assert 'const go=()=>{link(false);openLiveDetail("group",name)};' in html
     assert ".rule-cell{outline:none}" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_live_third_card_alive_nodes():
@@ -3085,7 +3085,7 @@ def test_v0831_live_third_card_alive_nodes():
     # 第二张当前连接数保留；历史第三张仍为周期总计；共用同一 ovTotal 卡
     assert 'setHtml("labDirect","当前连接数")' in html
     assert "总计" in html and html.count('id="ovTotal"') == 1
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_node_summary_alive_dedup():
@@ -3117,7 +3117,7 @@ def test_v0831_conn_split_text_colors():
     # 第二卡拆分用上色 helper；第三张已改存活节点不再重复连接拆分
     assert 'setHtml("ovDirectPct",connSplitHtml(nProxy,liveData.connections.length-nProxy))' in html
     assert 'setHtml("ovMeta",connSplitHtml' not in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_settings_no_group_category_cards():
@@ -3135,7 +3135,7 @@ def test_v0831_settings_no_group_category_cards():
     assert "function fixedGroupCats(groups)" in html
     assert 'const tabs=["全部","一级策略组","二级策略组"];' in html
     assert "group_category_tab" in html and "adoptGroupCategoryTab" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_selector_back_stack_returns_previous_page():
@@ -3160,7 +3160,7 @@ def test_v0831_selector_back_stack_returns_previous_page():
     assert "openGroupSelector(group,popBack)" not in html
     # 一级页（供应商/规则/日志/全部策略组）重置栈，无返回按钮
     assert html.count("popBackStack=[];") >= 5
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_desktop_delay_url_small_like_mobile():
@@ -3174,7 +3174,7 @@ def test_v0831_desktop_delay_url_small_like_mobile():
     assert "#pane-delay .row:has(>.dt-group-urls){flex-wrap:wrap}" in html
     assert "#pane-delay .dt-group-urls{flex:1 1 100%;width:100%;min-height:96px}" in html
     assert "#pane-mobile .row>.dt-group-urls{grid-column:1/-1;grid-row:3" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_default_delay_test_url_gstatic_custom_preserved():
@@ -3208,7 +3208,7 @@ def test_v0831_default_delay_test_url_gstatic_custom_preserved():
     assert "cp.cloudflare.com" not in src
     assert f"测速默认地址改为 {default}" in readme
     assert "已保存的自定义地址不覆盖" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_log_level_badges_and_filter_colors():
@@ -3232,7 +3232,7 @@ def test_v0831_log_level_badges_and_filter_colors():
     assert '<span class="lt ${esc(r.type)}">${esc(r.type)}</span>' in html
     # 旧纯文字着色不再存在
     assert ".log-list .warning{color:#ea580c}" not in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_log_pop_fixed_size_internal_scroll():
@@ -3254,7 +3254,7 @@ def test_v0831_log_pop_fixed_size_internal_scroll():
     assert 'logOpen=true;$("popPanel").classList.add("log-pop")' in html
     assert html.count('$("popPanel").classList.remove("log-pop")') == 5
     assert "日志弹窗固定尺寸" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_log_structured_time_old_format_fallback():
@@ -3269,7 +3269,7 @@ def test_v0831_log_structured_time_old_format_fallback():
     assert '.log-list .log-time{display:inline-block;min-width:64px' in html
     assert '${r.time?`<span class="log-time">${esc(r.time)}</span>`:""}<span class="lt ${esc(r.type)}">' in html
     assert "日志结构化时间" in readme and "format=structured" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_mom_audit_fixes():
@@ -3294,7 +3294,7 @@ def test_v0831_mom_audit_fixes():
     # 6 悬停/点击显示上期数值与对比窗口
     assert "上期 ${fmt(prev||0)}" in html and "momWinText(meta.prevStart,meta.prevEnd)" in html
     assert 'closest(".ov-mom")' in html and "pointer-events:auto;cursor:help" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0831_node_delay_history_hover():
@@ -3332,7 +3332,7 @@ def test_v0831_node_delay_history_hover():
     assert "rows.slice(0,10)" in html and "rows.slice(0,12)" not in html
     assert "共 ${rows.length} 条，只显示最近 ${shown.length} 条" in html
     assert "最多显示最近 10 条" in readme
-    assert "节点历史延迟" in readme and beacon.VERSION == "0.8.49"
+    assert "节点历史延迟" in readme and beacon.VERSION == "0.8.50"
 
 
 def test_v0831_dialer_proxy_chain_info():
@@ -3364,7 +3364,7 @@ def test_v0831_dialer_proxy_chain_info():
     assert html.count("chainHtml(info.now_dialer_proxy)")>=3
     assert "chainHtml(n.dialer_proxy)" in html
     assert "底层拨号代理" in html and "now_dialer_proxy=dialerOfName(name)" in html
-    assert "链式代理信息" in readme and beacon.VERSION == "0.8.49"
+    assert "链式代理信息" in readme and beacon.VERSION == "0.8.50"
 
 
 def test_v0831_mobile_provider_top_two_buttons_no_dropdown():
@@ -3463,7 +3463,7 @@ def test_v0831_mobile_dns_proxy_mode_button_clickable():
     assert 'data-pmode="direct">DIRECT' in html
     assert "手机 DNS 模式卡代理模式按钮修复可点" in readme
     assert "DNS 模式卡右侧 RULE/GLOBAL/DIRECT 按钮可点开切换代理模式" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_super_search_short_fixed_width():
@@ -3478,7 +3478,7 @@ def test_v0832_super_search_short_fixed_width():
     assert html.index('id="superSearch"') < html.index('class="super-legend"') < html.index('id="superClose"')
     assert '.super-toolbar .super-title,.super-toolbar .super-search' in html and 'height:40px!important' in html
     assert "超级导图顶部搜索框改短固定宽度" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_hot_icon_original_color_no_overlay():
@@ -3492,7 +3492,7 @@ def test_v0832_hot_icon_original_color_no_overlay():
     assert ".super-node .super-icon .gicon{background:transparent;mix-blend-mode:normal}" in html
     # 卡片底色保留
     assert "颜色不能叠加在图标上" in readme and "图标原色显示" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_main_card_meta_wraps_no_truncation():
@@ -3505,7 +3505,7 @@ def test_v0832_main_card_meta_wraps_no_truncation():
     assert 'upSec==null?"":`<span class="meta-line">运行 ${fmtUptime(upSec)}</span>`' in html
     assert '<span class="meta-line">${aliveN}/${totalN}</span>' in html
     assert "左三卡小字固定分行完整换行显示、不截断" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_conn_card_fixed_three_lines_uptime_minutes():
@@ -3527,7 +3527,7 @@ def test_v0832_conn_card_fixed_three_lines_uptime_minutes():
     assert 'ss+"秒"' not in html and 'sec+"秒"' not in html
     assert ':h?h+"小时"+String(m).padStart(2,"0")+"分":m+"分"}' in html
     assert "运行时间最小单位分、不显示秒" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_history_main_cards_meta_lines_no_truncation():
@@ -3549,7 +3549,7 @@ def test_v0832_history_main_cards_meta_lines_no_truncation():
     assert ".main-card .meta,.main-card .meta span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}" in html
     assert ".main-card .meta .meta-line{display:block;white-space:normal!important;overflow-wrap:anywhere}" in html
     assert "历史代理/直连卡两行（占 X.X%／下载 X · 上传 Y），历史总计卡两行（数据库:X／保存周期:D天，不显示当前连接）" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_history_mom_same_baseline_as_title():
@@ -3572,7 +3572,7 @@ def test_v0832_history_mom_same_baseline_as_title():
     assert 'body[data-global-mode="live"] .ov-mom{display:none!important}' in html
     assert "与左边小字标题同排同一基线" in html
     assert "环比变化率与左边小字标题同排同一基线" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0832_mobile_history_main_cards_no_overlap_no_truncation():
@@ -3593,7 +3593,7 @@ def test_v0832_mobile_history_main_cards_no_overlap_no_truncation():
     assert "当前连接 ${ovConn}" not in html
     assert "手机历史三卡标题整行、环比靠右与标题同排不重叠" in readme
     assert "手机历史三卡标题整行、环比靠右与标题同排不重叠" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0833_delay_hist_tip_above_popup_no_flicker():
@@ -3614,7 +3614,7 @@ def test_v0833_delay_hist_tip_above_popup_no_flicker():
     assert "Math.min(r.left,innerWidth-w-8)" in html
     assert "r.bottom+8+h<innerHeight" in html
     assert "rows.slice(0,10)" in html
-    assert "历史延迟悬停卡" in readme and beacon.VERSION == "0.8.49"
+    assert "历史延迟悬停卡" in readme and beacon.VERSION == "0.8.50"
 
 
 def test_v0833_desktop_provider_card_test_button_below_update():
@@ -3636,7 +3636,7 @@ def test_v0833_desktop_provider_card_test_button_below_update():
     assert 'data-mobile-prov-test' in html and 'data-mobile-prov-update' in html
     assert "网页供应商弹窗左侧供应商卡更新按钮下面新增测速按钮" in readme
     assert "供应商卡更新按钮下面加测速按钮" in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0833_node_delay_click_test_success_not_failure():
@@ -3678,7 +3678,7 @@ def test_v0833_node_delay_click_test_success_not_failure():
         assert "timeout=2000" in calls[0]
     finally:
         beacon.mihomo_api=orig; beacon._measured_delays.clear()
-    assert "节点卡点击延迟测速修复" in readme and beacon.VERSION == "0.8.49"
+    assert "节点卡点击延迟测速修复" in readme and beacon.VERSION == "0.8.50"
 
 
 def test_v0833_web_selector_node_card_chain_via_dialer():
@@ -3714,14 +3714,14 @@ def test_v0833_web_selector_node_card_chain_via_dialer():
     assert ".sel-item.node-card .node-meta{display:block" in html
     assert "white-space:nowrap;overflow:hidden;text-overflow:ellipsis" in html
     assert "链式 经 RLY-ENTER" in readme and "手机节点卡不加此标注" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0834_registered_fixes():
     html=open(os.path.join(os.path.dirname(__file__),"..","app","index.html"),encoding="utf-8").read()
     readme=open(os.path.join(os.path.dirname(__file__),"..","README.md"),encoding="utf-8").read()
     src=open(os.path.join(os.path.dirname(__file__),"..","app","beacon.py"),encoding="utf-8").read()
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     for x in ["firstLaunch","欢迎使用 Beacon","装 NAS/电脑填路由器局域网地址","exportDataBtn","restoreDataBtn","dataPath","mUrl","mDataPath"]:
         assert x in html
     for x in ["connection_configured","export_data_bytes","restore_data_bytes","/api/data/export","/api/data/restore","node_hits"]:
@@ -3840,7 +3840,7 @@ def test_v0835_dynamic_node_delay_from_provider_healthcheck():
         restore()
     readme = open(os.path.join(os.path.dirname(__file__), "..", "README.md"),
                   encoding="utf-8").read()
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     assert "动态节点延迟" in readme
 
 def test_v0835_dynamic_node_delay_light_polling_derived_cache_no_rescan():
@@ -3942,7 +3942,7 @@ def test_v0835_dynamic_node_color_relative_among_six():
     assert "六个节点卡之间按延迟互相比较" in html
     assert "六个节点卡之间按延迟互相比较相对深浅" in readme
     assert "不再按延迟绝对值分档" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0835_alive_rate_toolbar_delay_history_mobile_nav():
@@ -3969,7 +3969,7 @@ def test_v0835_alive_rate_toolbar_delay_history_mobile_nav():
     assert "#mobileNav button{height:30px!important" in html
     for x in ["存活率大字","从搜索框开始整排控件","重置/关闭改胶囊","历史延迟只对节点卡生效","手机底部导航改矮"]:
         assert x in readme, x
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0836_mobile_pwa_nav_not_stacked_safe_area():
@@ -3981,7 +3981,7 @@ def test_v0836_mobile_pwa_nav_not_stacked_safe_area():
     assert "calc(var(--mobile-nav-gap) + env(safe-area-inset-bottom))" not in html
     assert "#mobileNav button{height:30px!important" in html
     assert "安全区不叠加" in readme and "PWA" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0836_settings_help_readable_and_super_color_stable():
@@ -3999,7 +3999,7 @@ def test_v0836_settings_help_readable_and_super_color_stable():
     assert "card.dataset.paintKey!==paintKey" in html
     assert "opacity:.55;transform:scale(.97)" in html and "opacity:.68;transform:scale(1.02)" in html
     assert "设置说明重新整理" in readme and "卡片颜色保持稳定" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0837_mobile_nav_wider_shorter_bottom_and_rate_immediate():
@@ -4011,7 +4011,7 @@ def test_v0837_mobile_nav_wider_shorter_bottom_and_rate_immediate():
     assert "#mobileNav button{height:28px!important" in html
     assert 'if(key==="trend"&&cardMode("trend")==="live"' in html and "drawRateCurve();" in html
     assert "宽一点、矮一点、贴底" in readme and "立即变色" in readme
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0837_delay_timeout_string_type_not_str_to_socket():
@@ -4055,7 +4055,7 @@ def test_v0837_delay_timeout_string_type_not_str_to_socket():
     html = open(os.path.join(os.path.dirname(__file__), "..", "app", "index.html"), encoding="utf-8").read()
     assert "delayTest.timeout=Math.max(500,Math.min(15000,+e.target.value||2000))" in html
     readme = open(os.path.join(os.path.dirname(__file__), "..", "README.md"), encoding="utf-8").read()
-    assert "must be real number" in readme and beacon.VERSION == "0.8.49"
+    assert "must be real number" in readme and beacon.VERSION == "0.8.50"
 
 
 def test_v0837_history_provider_rank_by_provider_list_not_prefix():
@@ -4184,7 +4184,7 @@ def test_v0838_report_six_cats_mom_and_provider_columns():
     assert 'p2(pk.getHours())+":00–"' in html
     # 主页供应商分列 + 未匹配不显示
     assert "prov-nodes" in html and 'r.key!=="未匹配供应商"' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     # 后端环比：前天同一节点/供应商/数量
     now = time.time(); off = -480 * 60
     midnight = int((now - off) // 86400) * 86400 + off
@@ -4213,7 +4213,7 @@ def test_v0839_rate_heat_route_not_reset_on_desktop_and_provider_used_only():
     html = pathlib.Path(beacon.__file__).with_name("index.html").read_text(encoding="utf-8")
     assert 'const hideOverviewRoute=isMobile()&&mobilePage==="1"' in html
     assert '${r.node_count||0}</span>' in html  # 只显示使用节点数，不带 /总数
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 
 def test_v0846_smart_demote_and_mobile_overview_nav():
@@ -4241,7 +4241,7 @@ def test_v0846_smart_demote_and_mobile_overview_nav():
     assert not any(p.endswith(("/c", "/d")) for _, p in calls)
     html = pathlib.Path(beacon.__file__).with_name("index.html").read_text(encoding="utf-8")
     assert "降权将影响该节点当前全部连接" in html
-    assert 'data-smart-link="1"' in html and "animateMotion" in html and "#38bdf8" in html  # v0.8.49 亮蓝取代亮青
+    assert 'data-smart-link="1"' in html and "animateMotion" in html and "#38bdf8" in html  # v0.8.50 亮蓝取代亮青
     assert 'body[data-global-mode="live"] #rulesHeat{display:none!important}' in html
     assert 'id="connEntryBtn"' in html and 'id="provEntryBtn"' in html and 'id="cardEntry"' in html
     assert '["1","2","3","6","5"]' in html  # 历史导航无域名/地区
@@ -4252,16 +4252,16 @@ def test_v0846_smart_demote_and_mobile_overview_nav():
     assert '"条":"rules"' not in html and "${h.count} rules" not in html
     assert "${h.count} conns" in html and "${prov.ruleCount} 条规则" in html
     assert '"条规则":"rules"' in html and '"条记录":"entries"' in html
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
 
 def test_v0847_smart_demote_six_points_and_ui():
     import pathlib
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text()
-    # Smart 光点去导线更密集、徽章同大小（v0.8.49 改亮蓝、测速徽章框取消回原位）
-    assert "#38bdf8" in html and "#10a37f" not in html and "去导线后更密集" in html
+    # Smart 光点去导线更密集、徽章同大小（v0.8.50 改亮蓝、测速徽章框取消回原位）
+    assert "#38bdf8" in html and "#10a37f" not in html  # v0.8.50 光点改节点分色/分散出发，旧密集文案已取代
     assert ".smart-badge,.smart-demote,.weight-badge" in html
-    assert 'smart-side">${smartWeightHtml' in html  # v0.8.49 延迟回 vl 行无框
+    assert 'smart-side">${smartWeightHtml' in html  # v0.8.50 延迟回 vl 行无框
     # 小字在导图底部、手机节点小字移除（只剩导图底部一处）
     assert html.count("降权将影响该节点当前全部连接") == 1
     assert "chain-smart-note" in html
@@ -4275,7 +4275,7 @@ def test_v0847_smart_demote_six_points_and_ui():
     assert "width:96px!important;height:40px!important" in html
     assert ".main-card .ratio{display:none!important}" in html
     assert 'isMobile()?"":connSplitHtml' in html
-    # 历史趋势 v0.8.49 恢复条状图（圆角渐变悬停高亮），取消平滑曲线面积填充
+    # 历史趋势 v0.8.50 恢复条状图（圆角渐变悬停高亮），取消平滑曲线面积填充
     assert "bezierCurveTo" not in html and "createLinearGradient" in html
     # README 一键安装
     readme = (pathlib.Path(__file__).parent.parent / "README-public.md").read_text()
@@ -4313,7 +4313,7 @@ def test_v0847_smart_demote_backend(monkeypatch):
 
 def test_v0848_ui_eight_items():
     import pathlib
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
     # 1 测速徽章框取消：无框规则，桌面/手机延迟都回 vl 行，smart 区只留权重+降权
     assert ".smart-side .delay" not in html and ".smart-row .delay" not in html
@@ -4340,19 +4340,19 @@ def test_v0848_ui_eight_items():
     assert 'body[data-global-mode="live"] #cardDirect .lab' in html
     assert 'body[data-global-mode="live"] #cardTotal .big' in html
     assert "text-align:left!important;align-self:stretch;width:100%" in html
-    # 7 历史直连/代理百分比与下载上传靠右只限手机（v0.8.49 撤销桌面靠右）
+    # 7 历史直连/代理百分比与下载上传靠右只限手机（v0.8.50 撤销桌面靠右）
     assert 'body[data-global-mode="history"] .main-card .meta{text-align:right}' not in html
     assert 'body[data-global-mode="history"] .main-card .meta{text-align:right!important' in html
     # README 一键安装版本号同步
     for name in ("README-public.md", "README.md"):
-        assert "luci-app-beacon_0.8.49-1_all.ipk" in (
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
             pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
     mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
-    assert "PKG_VERSION:=0.8.49" in mk
+    assert "PKG_VERSION:=0.8.63" in mk
 
 def test_v0848_fast_start_listen_before_init(monkeypatch):
     import pathlib, threading
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     src = pathlib.Path(beacon.__file__).read_text(encoding="utf-8")
     main_seg = src[src.index("def main():"):]
     # 先监听、后后台初始化：顺序不可反
@@ -4380,7 +4380,7 @@ def test_v0848_fast_start_listen_before_init(monkeypatch):
 
 def test_v0849_four_items_ui():
     import pathlib
-    assert beacon.VERSION == "0.8.49"
+    assert beacon.VERSION == "0.8.63"
     html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
     # 1 靠右只限手机：桌面规则已撤销，手机 media 内保留
     assert 'body[data-global-mode="history"] .main-card .meta{text-align:right}' not in html
@@ -4393,7 +4393,7 @@ def test_v0849_four_items_ui():
     assert ".report-count .report-mom{position:static" in html
     assert ".report-card .rb{font-size:26px" in html
     # 3 手机导航 fixed bottom:0 整宽 49px+安全区，去圆角不透明，内容预留，standalone 校正
-    assert "#mobileNav{position:fixed!important;left:0!important;right:0!important;top:auto;bottom:0!important" in html
+    assert "#mobileNav{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important" in html
     assert "height:calc(49px + env(safe-area-inset-bottom))!important" in html
     assert "body{padding-bottom:calc(49px + env(safe-area-inset-bottom) + 8px)!important}" in html
     assert "function syncMobileNav()" in html and "window.screen.height" in html
@@ -4413,10 +4413,10 @@ def test_v0849_four_items_ui():
     assert '#bgHistory button[data-b="custom"]' in html
     assert '"自定义背景":"Custom background"' in html and '"上传图片":"Upload image"' in html
     for name in ("README-public.md", "README.md"):
-        assert "luci-app-beacon_0.8.49-1_all.ipk" in (
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
             pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
     mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
-    assert "PKG_VERSION:=0.8.49" in mk
+    assert "PKG_VERSION:=0.8.63" in mk
 
 def test_v0849_custom_bg_backend(monkeypatch, tmp_path):
     import json as _json
@@ -4462,3 +4462,395 @@ def test_v0849_custom_bg_backend(monkeypatch, tmp_path):
     out = beacon.delete_custom_bg()
     assert out["exists"] is False and out["removed"] is True
     assert beacon.custom_bg_path() is None and beacon.custom_bg_info()["exists"] is False
+
+def test_v0850_desktop_smart_photons_and_trend():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 1 大卡内闪蓝：SVG 压卡下（仅桌面）+ 光点裁剪到卡间间隙 + 淡入淡出
+    assert "@media(min-width:701px)" in html and ".chain-svg{z-index:0}" in html and ".chain-cols{z-index:1}" in html
+    assert "chainGap" in html and "clip-path" in html and 'values="0;.95;.95;0"' in html
+    # 2 分散出发/到达
+    assert "const sy=p.t+p.h*(.18+.64*k/6),ey=c.t+c.h*(.18+.64*k/6)" in html
+    # 3 速度按流量对数映射 1.0-3.0，桌面不再写死
+    assert "3.4-.32*Math.log10(1+edgeTotal)" in html
+    assert "Math.max(1.0,Math.min(3.0" in html
+    # 4 节点分色色板避层级色、按流量首次分配固定、同色小圆点、Smart 徽章亮蓝不变
+    assert 'SMART_NODE_COLORS=["#10b981","#d946ef","#84cc16","#ff6b6b","#0f766e"]' in html
+    assert "_smartNodeColors" in html and "node-color-dot" in html
+    assert ".smart-badge{background:#38bdf8}" in html
+    assert 'data-smart-node="${esc(it.name)}"' in html
+    # 5 网页端趋势取消悬停高亮、提示保留；手机不变
+    assert "hover=isMobile()?(c._hover==null?-1:c._hover):-1" in html
+    assert "if(isMobile()&&(c._hover==null?-1:c._hover)" in html
+    assert "代理 ${fmt(b.p" in html  # 悬停提示保留
+    # 手机不变：旧亮蓝写死光点路径保留在 !desktop 分支，手机导航/展开未动
+    assert "手机端保持 v0.8.49" in html and 'fill="#38bdf8" color="#38bdf8"' in html
+    assert "const desktop=!isMobile()" in html
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+def test_v0851_mobile_live_and_desktop_chain():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 1 手机活动列表下一级：图标+同字号灰色、没有不显示、展开根卡不重复
+    assert "function mobileNextGroupHtml(group)" in html
+    assert 'routeFor("group")!=="active"' in html and "liveGroupInfo(next)" in html
+    assert 'class="m-next-group"' in html and ".m-next-group{display:inline-flex" in html
+    assert "font-size:inherit" in html and "isGrp&&!mOpen?mobileNextGroupHtml" in html
+    # 2 手机策略组展开只到节点（实时），历史域名保留
+    assert '!(live&&dim==="group")' in html
+    # 3 手机小字去重复：单链同值中间组隐藏，同层多个不去重；节点页同规则
+    assert 'const dedupeVl=live&&(dim==="group"||dim==="node")' in html
+    assert "vals.length===1&&vals[0].count===(tree.count||0)" in html
+    assert "${dedupeVl?" in html  # v0.8.63 节点层一并去重复
+    # 4 自动收起：切导航、点别处、区域外滑动；区域内不收
+    assert "if(page!==mobilePage)collapseMobileLiveExpand()" in html
+    assert "function collapseMobileLiveExpand()" in html
+    assert '["group","node"].includes(st.dim)' in html
+    assert "展开安全区外滑动自动收起；安全区内、或朝未露出的展开滑动不误收" in html
+    assert 'closest(".list-row.open,[data-mexpand]' in html
+    # 5 概览命中前三：速率下 DNS 上、按流量排序、颜色按流量、历史/桌面不显示
+    assert 'id="mobileHitGroupsCard"' in html and "function renderMobileHitGroups()" in html
+    assert ".sort((a,b)=>(b.total||0)-(a.total||0)).slice(0,3)" in html
+    assert "Math.pow((h.total||0)/max,.5)" in html
+    assert 'body[data-global-mode="live"] .top-row #mobileHitGroupsCard{order:2' in html
+    assert 'body[data-global-mode="live"] .top-row .main-cards{order:3}' in html
+    assert 'body[data-global-mode="history"] #mobileHitGroupsCard{display:none!important}' in html
+    assert "#mobileHitGroupsCard{display:none}" in html  # 桌面默认隐藏
+    # 6 网页单节点亮蓝、多节点分色
+    assert 'if(nodes.length<=1)' in html and '__singleBlue:"#38bdf8"' in html
+    assert 'dot.style.background="#38bdf8"' in html
+    assert 'SMART_NODE_COLORS=["#10b981","#d946ef","#84cc16","#ff6b6b","#0f766e"]' in html
+    # 7 网页弹窗去重复同规则
+    assert "网页端弹窗小字去重复跟手机同规则" in html
+    assert "vals[0].count!==conns.length||vals[0].total!==total" in html
+    # 8 设备到二级、Smart 徽章、尾光点、不显示连接/节点
+    assert "next&&liveGroupInfo(next)?[c.route,c.group,next]:[c.route,c.group]" in html
+    assert 'data-smart-trailing="1"' in html and "device-trailing" in html
+    assert "设备链路二级 Smart 尾光点" in html and "smartBadgeHtml()" in html
+    assert 'if(st.dim!=="device"&&st.dim!=="rule")' in html  # 设备无域名/连接列
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+def test_v0852_dedupe_placeholder_and_mobile_nav():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 1 小字去重复保留第二行占位：网页弹窗+手机展开都占位，高度一致
+    assert html.count('class="vl vl-empty" aria-hidden="true">&nbsp;</div>') == 1  # 只网页端占位，手机可变矮
+    assert ".chain-node .vl-empty{visibility:hidden}" in html and ".m-chain-node .vl-empty" not in html
+    assert "网页端小字去重复保留第二行占位" in html
+    assert '${dedupeVl?' in html  # v0.8.63 手机节点层一并去重复
+    assert '${dedupeVl&&(isGroup||(st.dim==="device"&&depth===0))?' in html
+    # 2 手机导航永远贴底：fixed bottom:0 + standalone screen.height 校正用 important
+    assert "top:auto!important;bottom:0!important" in html
+    assert 'nav.style.setProperty("top",Math.max(0,bottomEdge-navH)+"px","important")' in html  # v0.8.63 物理屏底锚定
+    assert 'nav.style.setProperty("bottom","auto","important")' in html
+    assert "window.screen.height" in html and "display-mode: standalone" in html
+    # 所有手机页面切页都重校
+    assert "syncMobileTop();syncMobileNav();requestAnimationFrame(syncMobileNav);" in html
+    assert 'window.addEventListener("pageshow",syncMobileNav)' in html
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0853_dedupe_card_name_vertically_centered_desktop():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 去重复卡挂 dedupe-center，第一行整卡垂直居中，占位保留等高
+    assert 'const _dedupe=dedupeVl&&(isGroup||(st.dim==="device"&&depth===0));' in html
+    assert '${_dedupe?"dedupe-center":""}' in html
+    assert ".chain-node.dedupe-center .nm{position:absolute;left:0;right:0;width:auto;top:50%;transform:translateY(-50%);justify-content:center}" in html
+    assert "layoutDedupeNames" in html  # v0.8.56 实测徽章左边缘
+    assert ".chain-node.dedupe-center .vl-empty{margin-top:24px}" in html
+    assert html.count('class="vl vl-empty" aria-hidden="true">&nbsp;</div>') == 1
+    # 只网页端：居中规则在 min-width:701px 内，手机无 dedupe-center 样式
+    assert "v0.8.56 网页端无小字去重复卡" in html
+    assert ".m-chain-node.dedupe-center" not in html
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0854_dedupe_group_horizontally_centered_desktop():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # v0.8.56 取代整组居中：徽章靠右，图标+名称在徽章左侧空间居中；只网页端
+    assert "_inlineSmart" not in html
+    assert ".has-smart-badge .nm{right:66px}" not in html
+    assert "justify-content:center}" in html
+    assert ".chain-node.dedupe-center .vl-empty{margin-top:24px}" in html
+
+
+def test_v0855_dedupe_name_left_space_and_mobile_nav_cap():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 1 无小字去重复：Smart徽章靠右不动（smart-side），图标+名称在徽章左侧空间居中
+    assert "_inlineSmart" not in html
+    assert 'const _side=isGroup&&isSmartGroup(it.name)?`<span class="smart-side">${smartBadgeHtml()}</span>`' in html
+    assert ".chain-node.dedupe-center .nm{position:absolute;left:0;right:0;width:auto;top:50%;transform:translateY(-50%);justify-content:center}" in html
+    assert ".has-smart-badge .nm{right:66px}" not in html
+    assert ".chain-node.dedupe-center .vl-empty{margin-top:24px}" in html
+    assert "有小字不变，手机不变" in html
+    # 有小字状态不挂 dedupe-center，显示不变
+    assert '${_dedupe?"dedupe-center":""}' in html
+    assert 'const _dedupe=dedupeVl&&(isGroup||(st.dim==="device"&&depth===0));' in html
+    # 2 手机导航锚定物理屏底（v0.8.63 取代 v0.8.55 封顶）：底边恒为 screen.height，导航高49+安全区兜底
+    assert "导航锚定物理屏底" in html
+    assert "const bottomEdge=screenH||Math.max(layoutH,visualH);" in html
+    assert "Math.min(screenH,Math.max(layoutH,visualH)+safeB)" not in html
+    assert "const navH=Math.max(nav.offsetHeight||0,49+safeB);" in html
+    assert "env(safe-area-inset-bottom)" in html and "getComputedStyle(probe).paddingBottom" in html
+    assert 'nav.style.setProperty("top",Math.max(0,bottomEdge-navH)+"px","important")' in html
+    assert "Math.max(0,h-nav.offsetHeight)" not in html
+    assert "syncMobileTop();syncMobileNav();requestAnimationFrame(syncMobileNav);" in html
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0856_dedupe_name_between_card_left_and_badge_left():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 根因修复：width:auto 解除 .nm width:100% 与 left/right 过约束（right 被忽略致偏右）
+    assert ".chain-node.dedupe-center .nm{position:absolute;left:0;right:0;width:auto;top:50%;transform:translateY(-50%);justify-content:center}" in html
+    assert ".has-smart-badge .nm{right:66px}" not in html  # 不写死徽章宽度
+    # 徽章不动（smart-side 原样），只移动图标+名称：实测徽章左边缘设名称行右界
+    assert ".chain-node .smart-side{position:absolute;right:9px;top:50%;transform:translateY(-50%)" in html
+    assert "function layoutDedupeNames(panel){" in html
+    assert 'panel.querySelectorAll(".chain-node.dedupe-center.has-smart-badge")' in html
+    assert 'card.querySelector(".smart-side .smart-badge")' in html
+    assert 'nm.style.right=Math.max(0,(cr.right-2)-br.left)+"px";' in html
+    assert 'nm.style.left="-2px";' in html
+    assert 'layoutDedupeNames($("chainPanel"));' in html
+    assert "if(!panel||isMobile())return;" in html  # 手机不变
+    # 有小字不挂 dedupe-center、等高占位保留、手机导航物理屏底锚定保留
+    assert '${_dedupe?"dedupe-center":""}' in html
+    assert ".chain-node.dedupe-center .vl-empty{margin-top:24px}" in html
+    assert "导航锚定物理屏底" in html
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0857_mobile_nav_anchored_physical_screen_bottom():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 根因：v0.8.55 封顶 min(物理屏高,布局高+安全区)，内容不满一屏时布局/可视高变小把导航拉高
+    assert "Math.min(screenH,Math.max(layoutH,visualH)+safeB)" not in html
+    # 竖屏主屏幕全屏底边恒为物理屏高（内容铺满时正确的同一高度），与内容多少无关
+    assert "const bottomEdge=screenH||Math.max(layoutH,visualH);" in html
+    assert "导航锚定物理屏底" in html and "不看内容高度" in html
+    # 切底防护保留：导航高 49+安全区兜底，完整显示避指示器
+    assert "const navH=Math.max(nav.offsetHeight||0,49+safeB);" in html
+    assert 'nav.style.setProperty("top",Math.max(0,bottomEdge-navH)+"px","important")' in html
+    assert 'nav.style.setProperty("bottom","auto","important")' in html
+    # 页面撑满整屏高；所有手机页面切页重校
+    assert "html,body{min-height:100vh;min-height:100dvh}" in html
+    assert "syncMobileTop();syncMobileNav();requestAnimationFrame(syncMobileNav);" in html
+    assert 'window.addEventListener("pageshow",syncMobileNav)' in html
+    # SGP 居中 v0.8.56 保留，桌面规则不变
+    assert "function layoutDedupeNames(panel){" in html
+    assert ".chain-node.dedupe-center .nm{position:absolute;left:0;right:0;width:auto;top:50%;transform:translateY(-50%);justify-content:center}" in html
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+def test_v0858_icon_not_truncated():
+    import pathlib
+    from unittest import mock
+    assert beacon.VERSION == "0.8.63"
+    src = (pathlib.Path(__file__).parent.parent / "app" / "beacon.py").read_text(encoding="utf-8")
+    assert "r.read(512 * 1024)" not in src
+    assert "_ICON_MAX_BYTES = 4 * 1024 * 1024" in src
+
+    class FakeResp:
+        def __init__(self, payload, declared=None, ct="image/png"):
+            self._buf, self._pos = payload, 0
+            self.headers = mock.Mock()
+            self.headers.get_content_type = lambda: ct
+            self.headers.get = lambda k, d=None: (
+                str(len(payload) if declared is None else declared)
+                if k == "Content-Length" else d)
+        def read(self, n=-1):
+            chunk = self._buf[self._pos:self._pos + n]
+            self._pos += len(chunk)
+            return chunk
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fetch(payload, declared=None):
+        beacon._icon_bytes_cache.clear()
+        with mock.patch.object(beacon, "group_icons",
+                               return_value={"G": "https://example.com/i.png"}), \
+             mock.patch.object(beacon.urllib.request, "urlopen",
+                               return_value=FakeResp(payload, declared)):
+            return beacon.icon_bytes("G")
+
+    # >512KB 图标完整返回，不再截成半截，且进缓存
+    big = b"\x89PNG" + b"x" * (700 * 1024)
+    data, ct = fetch(big)
+    assert data == big and ct == "image/png"
+    assert beacon._icon_bytes_cache["https://example.com/i.png"][0] == big
+    # 超 4MB 上限：返回 None，不截断、不缓存
+    data, ct = fetch(b"x" * (beacon._ICON_MAX_BYTES + 1))
+    assert data is None and ct is None and not beacon._icon_bytes_cache
+    # Content-Length 声明超限：直接拒绝
+    data, ct = fetch(b"x" * 100, declared=beacon._ICON_MAX_BYTES + 1)
+    assert data is None and not beacon._icon_bytes_cache
+    # 实际读到的比 Content-Length 少（不完整）：拒绝且不缓存
+    data, ct = fetch(b"x" * 100, declared=200)
+    assert data is None and not beacon._icon_bytes_cache
+    beacon._icon_bytes_cache.clear()
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0859_icon_url_version_cache_bust():
+    import pathlib, re
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    urls = re.findall(r"/api/icon\?[^\"`]*", html)
+    assert len(urls) == 2, urls
+    assert all(u.endswith("&v=__BEACON_VERSION__") for u in urls), urls
+    # 后端替换后图标 URL 带当前版本号，破手机一天缓存
+    assert beacon.HTML.count("/api/icon?") == 2
+    assert beacon.HTML.count("&v=0.8.63\"") == 2
+    assert "__BEACON_VERSION__" not in beacon.HTML
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0860_mobile_dedupe_node_layer_and_demote_font():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 手机单链三层（第一级>二级组>单节点）同值：只保留上一级，二级与节点都去掉
+    assert "同样小字只保留上一级（第一级），二级策略组与节点重复都去掉" in html
+    assert '${dedupeVl?"":`<div class="vl">' in html
+    assert '${dedupeVl&&isGroup?' not in html  # 旧逻辑只藏组、节点仍重复，已补齐
+    # 前提仍是单链每层一个且与根同值；同层多个（多节点）vals.length>1 不去重、各自保留
+    assert "vals.length===1&&vals[0].count===(tree.count||0)" in html
+    assert "同层多个组或节点、数字不同则每个保留自己小字" in html
+    # 只手机端：桌面弹窗去重复规则原样保留
+    assert '${dedupeVl&&(isGroup||(st.dim==="device"&&depth===0))?' in html
+    # 降权字体与权重徽章一样大：以权重徽章 11px 为准，按钮继承同字体，不放大权重
+    assert ".m-chain-node .smart-row .smart-demote,.m-chain-node .smart-row .weight-badge{font-size:11px;font-family:inherit}" in html
+    assert "font-family:inherit;font-weight:700" in html
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0861_mobile_node_dedupe_and_expand_safe_zone():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 节点页展开同理：去重复覆盖 group 与 node，单链同值只留上一级
+    assert 'const dedupeVl=live&&(dim==="group"||dim==="node")' in html
+    assert "节点页展开同理（dim=node 已覆盖）" in html
+    assert "vals.length===1&&vals[0].count===(tree.count||0)" in html
+    # 安全区：展开卡上下 96px 余量内滑动不收；展开未露出时朝它滑动不收
+    assert "function mobileExpandScrollShouldCollapse(startY,curY)" in html
+    assert "const M=96;" in html
+    assert "if(startY>=top-M&&startY<=bottom+M)return false;" in html
+    assert "if(bottom>vh&&dy<0)return false;" in html
+    assert "if(top<0&&dy>0)return false;" in html
+    assert "mobileExpandScrollShouldCollapse(touchStart.y,t.clientY)" in html
+    # 点外/切导航收起保留
+    assert "closeMobileGroupExpandOutside()" in html
+    assert "collapseMobileLiveExpand(); // v0.8.51 切导航自动收起" in html
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0862_mobile_default_page_by_mode():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 两模式选项：实时 概览/策略组/节点/供应商；历史 概览/策略组/节点/设备
+    assert 'live:[["1","概览"],["2","策略组"],["3","节点"],["8","供应商"]]' in html
+    assert 'history:[["1","概览"],["2","策略组"],["3","节点"],["6","设备"]]' in html
+    # 切换默认模式立即联动；已选/旧存无效栏目回概览
+    assert "function syncMobileDefaultPageOptions()" in html
+    assert "syncMobileDefaultPageOptions(); // 切换默认模式时栏目选项立即联动" in html
+    assert 'mobilePrefs.defaultPage="1"; // 已选栏目在新模式不存在/旧存无效栏目（域名/地区等）回概览不落空' in html
+    assert 'mobilePrefs.defaultMode=e.target.value;normalizeMobileDefaultPage();' in html
+    # 打开按默认模式+默认栏目进入（mobilePage 取已规范化的 defaultPage）
+    assert 'let mobilePage=isMobile()?mobilePrefs.defaultPage:"1";' in html
+    assert "normalizeMobileDefaultPage();\nif(![\"traffic\",\"all\"]" in html
+    # 默认模式与默认栏目相邻，模式在前、栏目紧跟
+    assert html.index('id="mDefaultMode"') < html.index('id="mDefaultPage"')
+    between = html[html.index('id="mDefaultMode"'):html.index('id="mDefaultPage"')]
+    assert between.count('class="row"') == 1  # 只有默认栏目自己一行，无其他设置隔开
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk
+
+
+def test_v0863_group_type_badges_auto_no_switch():
+    import pathlib
+    assert beacon.VERSION == "0.8.63"
+    html = (pathlib.Path(__file__).parent.parent / "app" / "index.html").read_text(encoding="utf-8")
+    # 短名映射：URL-Test->Auto、Fallback、Load-Balance->Balance、Smart 照常
+    assert '{smart:"Smart",urltest:"Auto",fallback:"Fallback",loadbalance:"Balance"}' in html
+    assert "function groupTypeBadgeHtml(name)" in html
+    assert 'class="smart-badge group-type-badge"' in html  # 与 Smart 同位置同样式
+    assert ".chain-node.has-type-badge{padding-right:88px}" in html
+    # 自动组不给切换：手机展开/根切换/内联与全部策略组点击/桌面选择弹窗只读
+    assert "function isAutoGroup(name)" in html and "function canSwitchGroup(name)" in html
+    assert 'const switchTarget=live&&dim==="group"&&isGroup&&canSwitchGroup(it.key)?it.key:""' in html
+    assert 'live&&dim==="group"&&canSwitchGroup(r.key)' in html
+    assert "if(_auto)return; // 自动组只看当前节点/测速，不手动切换" in html
+    assert html.count("!canSwitchGroup(group)") >= 2
+    # 桌面导图 root+中间组徽章、手机展开+根徽章、当前节点显示
+    assert "const _rootBadge=groupTypeBadgeHtml(st.group);" in html
+    assert 'const _badge=isGroup?groupTypeBadgeHtml(it.name):"";' in html
+    assert "${live&&isGroup?groupTypeBadgeHtml(it.key):\"\"}" in html
+    assert "groupTypeBadgeHtml(r.key)" in html
+    assert "· 当前 " in html
+    # 后端已传 type（mihomo /proxies type），前端 liveGroupInfo 直接读
+    py = (pathlib.Path(__file__).parent.parent / "app" / "beacon.py").read_text(encoding="utf-8")
+    assert 'groups.append({"name": name, "type": info.get("type") or "",' in py
+    for name in ("README-public.md", "README.md"):
+        assert "luci-app-beacon_0.8.63-1_all.ipk" in (
+            pathlib.Path(__file__).parent.parent / name).read_text(encoding="utf-8"), name
+    mk = (pathlib.Path(__file__).parent.parent / "luci-app-beacon" / "Makefile").read_text(encoding="utf-8")
+    assert "PKG_VERSION:=0.8.63" in mk

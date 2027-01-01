@@ -21,7 +21,7 @@ FLUSH_SEC = float(os.environ.get("BEACON_FLUSH_SEC", "10"))
 WS_ENABLED = os.environ.get("BEACON_WS", "1") != "0"
 WS_BACKOFF_MAX = float(os.environ.get("BEACON_WS_BACKOFF_MAX", "60"))
 WS_MAX_FRAME = 64 * 1024 * 1024
-VERSION = "0.8.49"
+VERSION = "0.8.63"
 _PROCESS_START = time.time()
 DEFAULT_DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
 # 核心运行时间只认后端核心本身：mihomo API 字段、本机核心进程启动时刻，
@@ -3496,6 +3496,7 @@ def group_icons():
     return _icons_cache[1]
 
 _icon_bytes_cache = {}
+_ICON_MAX_BYTES = 4 * 1024 * 1024  # 图标完整读取上限；超限宁可不显示，绝不截断成半截
 def icon_bytes(name):
     url = group_icons().get(name, "")
     if not url: return None, None
@@ -3505,18 +3506,34 @@ def icon_bytes(name):
             head, b64 = url.split(",", 1)
             import base64 as _b64
             data, ct = _b64.b64decode(b64), head[5:].split(";")[0]
+            if not ct.startswith("image/") or len(data) > _ICON_MAX_BYTES:
+                return None, None
         elif url.startswith(("http://", "https://")):
             req = urllib.request.Request(url, headers={"User-Agent": "Beacon/" + VERSION})
             with urllib.request.urlopen(req, timeout=6) as r:
                 ct = (r.headers.get_content_type() or "")
-                data = r.read(512 * 1024)
-            if not ct.startswith("image/"): return None, None
+                if not ct.startswith("image/"): return None, None
+                try:
+                    declared = int(r.headers.get("Content-Length") or -1)
+                except (TypeError, ValueError):
+                    declared = -1
+                if declared > _ICON_MAX_BYTES: return None, None
+                chunks, total = [], 0
+                while True:
+                    chunk = r.read(64 * 1024)
+                    if not chunk: break
+                    total += len(chunk)
+                    if total > _ICON_MAX_BYTES: return None, None
+                    chunks.append(chunk)
+                data = b"".join(chunks)
+                if declared >= 0 and len(data) != declared: return None, None
         else:
             return None, None
     except Exception:
         return None, None
+    if not data: return None, None
     if len(_icon_bytes_cache) > 200: _icon_bytes_cache.clear()
-    _icon_bytes_cache[url] = (data, ct)
+    _icon_bytes_cache[url] = (data, ct)  # 只缓存完整图
     return data, ct
 
 _HTML_RAW = open(os.path.join(os.path.dirname(__file__), "index.html"), encoding="utf-8").read() \

@@ -83,7 +83,7 @@ OpenWrt/ImmortalWrt 路由器可以直接装 LuCI 插件版，功能和 Docker �
 在路由器终端执行下面一条命令，即可下载最新版 ipk 并安装升级（数据保留）：
 
 ```sh
-wget -O /tmp/luci-app-beacon.ipk https://github.com/chungccc/beacon/releases/latest/download/luci-app-beacon_0.8.49-1_all.ipk && opkg install /tmp/luci-app-beacon.ipk
+wget -O /tmp/luci-app-beacon.ipk https://github.com/chungccc/beacon/releases/latest/download/luci-app-beacon_0.8.63-1_all.ipk && opkg install /tmp/luci-app-beacon.ipk
 ```
 
 > 新版发布后把命令里的版本号换成最新版即可；也可以到 GitHub Release 页面复制对应版本的下载链接。
