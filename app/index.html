@@ -1730,6 +1730,10 @@ body.m-night .rules-tab-btn.on{background:#e8eef5;color:#1c2733;border-color:#e8
 .m-chain-node .smart-row .smart-demote,.m-chain-node .smart-row .weight-badge{font-size:11px;font-family:inherit}
 /* v0.8.63 策略组类型徽章：Auto/Fallback/Balance 与 Smart 同位置同样式（亮蓝胶囊 46x21 起、11px） */
 .group-type-badge{flex:none}
+/* v0.8.64 链式代理 Via 徽章：两端实时节点卡，中英文都用 Via，与 Smart 同样式 */
+.via-badge{flex:none}
+/* v0.8.64 手机设置页底部版本号 */
+.m-version{text-align:center;color:#8a97a5;font-size:12px;padding:16px 0 6px}
 .chain-node.has-type-badge{padding-right:88px}
 /* 策略组切换按钮与权重徽章同大小 46x21 */
 .m-switch{box-sizing:border-box;width:46px;min-width:46px;height:21px;min-height:21px;padding:0 9px;
@@ -2098,6 +2102,7 @@ body.custom-bg{background-size:cover;background-position:center;background-repea
 <textarea class="dt-group-urls" spellcheck="false" rows="3" placeholder="Google=https://www.gstatic.com/generate_204"></textarea></div>
 <div class="row"><div><div class="lab">延迟数值分档</div><div class="hint">绿色 ≤ 绿阈值，黄 ≤ 黄阈值，超过为红；存路由器同步</div></div>
 <div class="delay-thresholds"><label><span class="delay-dot" style="background:#1f9d55"></span>绿 ≤<input type="number" class="delay-threshold" data-delay-kind="green" min="1" max="9999" step="1" value="150">ms</label><label><span class="delay-dot" style="background:#c99700"></span>黄 ≤<input type="number" class="delay-threshold" data-delay-kind="yellow" min="2" max="10000" step="1" value="400">ms</label></div></div><div class="savebar"><span id="mSaveMsg" class="hint" style="align-self:center;margin-right:auto"></span><button class="save" id="mSave" type="button">保存</button></div>
+<div class="m-version">Beacon v__BEACON_VERSION__</div>
 </div>
 </div></div></div>
 <div class="first-launch" id="firstLaunch"><div class="first-card" role="dialog" aria-modal="true" aria-labelledby="firstTitle">
@@ -2509,8 +2514,9 @@ function toggleMobileExpand(dim,key){
  renderRows(dim);anchor();
  if(mode!=="live")loadMobileTree()}
 function collapseMobileLiveExpand(){
+ // v0.8.64 历史模式展开自动收起跟实时一样（切导航/点外/区域外滑动），不再限 live
  const st=mobileExpand;
- if(!st||st.mode!=="live"||!["group","node"].includes(st.dim))return false;
+ if(!st||!["group","node"].includes(st.dim))return false;
  mobileExpand=null;delete rowsSig[st.dim];renderRows(st.dim);return true}
 function mobileLiveTree(st){
  const conns=liveConnsFor(st.dim,st.key);
@@ -2577,20 +2583,24 @@ function mobileChainHtml(dim,row){
   const inSel=paths=>!selPaths||paths.some(path=>selPaths.some(sp=>
    path.every((n,i)=>sp[i]===n)||sp.every((n,i)=>path[i]===n)));
   const maxDepth=flat.length?Math.max(...flat.map(f=>f.depth)):-1;
-  // v0.8.60 手机实时小字去重复：单链每层只有一个且连接数/下载/上传与根完全相同，
-  // 同样小字只保留上一级（第一级），二级策略组与节点重复都去掉；
-  // 同层多个组或节点、数字不同则每个保留自己小字。节点页展开同理（dim=node 已覆盖）。历史不去重，桌面不动。
-  const dedupeVl=live&&(dim==="group"||dim==="node")&&maxDepth>=0&&(()=>{
+  // v0.8.60 手机实时小字去重复，v0.8.64 覆盖历史模式：按层判断，
+  // 同样小字只保留上一级——某层只有一个且连接数/下载/上传与上一级完全相同，
+  // 该层重复小字去掉（如历史 CHN→Bypass 数字不同保留、直连与 Bypass 相同去掉；
+  // 节点→JPN 相同去掉）。同层多个组或节点、数字不同则每个保留自己小字。
+  // 节点页展开同理（dim=node 已覆盖）。只手机端，桌面不动。
+  const dedupeDepths=new Set();
+  if((dim==="group"||dim==="node")&&maxDepth>=0){
    const byDepth={};
    flat.filter(f=>inSel([f.path])).forEach(f=>{
     const m=byDepth[f.depth]||(byDepth[f.depth]={});
     const cur=m[f.node.key]||(m[f.node.key]={count:0,down:0,up:0});
     cur.count+=f.node.count||0;cur.down+=f.node.down||0;cur.up+=f.node.up||0});
-   const depths=Object.keys(byDepth);
-   return depths.length===maxDepth+1&&depths.every(d=>{
-    const vals=Object.values(byDepth[d]);
-    return vals.length===1&&vals[0].count===(tree.count||0)
-     &&vals[0].down===(tree.down||0)&&vals[0].up===(tree.up||0)})})();
+   let prev={count:tree.count||0,down:tree.down||0,up:tree.up||0};
+   for(let d=0;d<=maxDepth;d++){
+    const vals=Object.values(byDepth[d]||{});
+    if(vals.length===1&&prev&&vals[0].count===prev.count
+       &&vals[0].down===prev.down&&vals[0].up===prev.up)dedupeDepths.add(d);
+    else prev=vals.length===1?vals[0]:null}}
   for(let depth=0;depth<=maxDepth;depth++){
    const merged={};
    flat.filter(f=>f.depth===depth).forEach(f=>{
@@ -2622,8 +2632,8 @@ function mobileChainHtml(dim,row){
     if(_mSg)st._smartGroups=(st._smartGroups||new Set()).add(_mSg);
     inner+=`<div class="m-chain-node ${cls} ${isSel?"sel":""}" data-mchain-path="${esc(JSON.stringify(it.paths))}"${switchTarget?` data-mchain-group="${esc(it.key)}"`:""}${live&&dim==="group"&&!isGroup?' data-mchain-node="1"':""}
      role="button" tabindex="0" aria-pressed="${!!isSel}" title="${isSel?"再点恢复全部":"点选只看这一支"}">
-     <div class="nm">${iconHtml(it.key)}<span>${esc(it.key)}</span>${live&&isGroup?groupTypeBadgeHtml(it.key):""}</div>
-     ${dedupeVl?"":`<div class="vl">${live&&it.count?it.count+" conns · ":""}${ioTxt(it.down,it.up)}${d?" "+delayHtml(d.target,d.val,"","",!isGroup):""}</div>`}
+     <div class="nm">${iconHtml(it.key)}<span>${esc(it.key)}</span>${live&&isGroup?groupTypeBadgeHtml(it.key):live&&!isGroup&&(dim==="group"||dim==="node")?viaBadgeHtml(it.key):""}</div>
+     ${dedupeDepths.has(depth)?"":`<div class="vl">${live&&it.count?it.count+" conns · ":""}${ioTxt(it.down,it.up)}${d?" "+delayHtml(d.target,d.val,"","",!isGroup):""}</div>`}
      ${_mSg?`<div class="smart-row">${smartWeightHtml(_mSg,it.key)}${smartDemoteHtml(_mSg,it.key)}</div>`:""}
      ${switchTarget?`<button type="button" class="m-switch" data-mswitch="${esc(switchTarget)}" aria-expanded="${st.switchFor===switchTarget}">切换</button>`:""}</div>`;
     if(switchTarget&&st.switchFor===switchTarget&&!selectorRendered){inner+=mobileInlineSelectorHtml(switchTarget);selectorRendered=true}});
@@ -2641,10 +2651,19 @@ function mobileChainHtml(dim,row){
    let doms=Object.values(agg).sort((a,b)=>b.total-a.total);
    {st.domainOrder=st.domainOrder||[];doms.forEach(d=>{if(!st.domainOrder.includes(d.key))st.domainOrder.push(d.key)});
     doms.sort((a,b)=>st.domainOrder.indexOf(a.key)-st.domainOrder.indexOf(b.key))}
-   inner+=doms.slice(0,60).map(d=>`<div class="m-chain-node dom">
+   // v0.8.64 手机展开连接卡小字去重复：只有一张连接/域名卡且下载/上传与
+   // 第一级（根卡）完全相同，去掉重复流量，只留规则/设备等不重复信息；
+   // 多张各自不同则每张保留自己流量。实时与历史、策略组/节点页一致。
+   inner+=doms.slice(0,60).map(d=>{
+    const dupIo=doms.length===1&&(d.down||0)===(tree.down||0)&&(d.up||0)===(tree.up||0);
+    const parts=[];
+    if(live&&d.rule)parts.push(esc(d.rule)+" "+esc(d.rulePayload));
+    if(!dupIo)parts.push(ioTxt(d.down,d.up));
+    if(live&&d.device)parts.push(esc(d.device));
+    return `<div class="m-chain-node dom">
     <div class="nm"><span>${esc(d.key)}</span>${live&&d.ids.length===1
      ?`<button type="button" class="conn-x" data-close-conn="${esc(d.ids[0])}" title="关闭连接">×</button>`:""}</div>
-    <div class="vl">${live&&d.rule?esc(d.rule)+" "+esc(d.rulePayload)+" · ":""}${ioTxt(d.down,d.up)}${live&&d.device?" · "+esc(d.device):""}</div></div>`).join("");
+    ${parts.length?`<div class="vl">${parts.join(" · ")}</div>`:""}</div>`}).join("");
    if(doms.length>60)inner+=`<div class="m-chain-empty">还有 ${doms.length-60} 个域名</div>`}}
  return `<div class="m-expand ${st.animated&&!st.closing?"open":""} ${st.closing?"closing":""}" data-mexpand="${esc(dim)}">
   <div class="m-expand-inner"><div class="m-chain">${inner}</div></div></div>`}
@@ -2784,7 +2803,7 @@ function renderRows(dim){
   const mDim=isMobile()&&mobileExpand&&mobileExpand.dim===dim&&!mOpen;
   const grpDetail=mOpen?mobileRootDetailHtml(dim,r):"";
   return `<div class="list-row ${isProv?"prov-row":""} ${isMobile()?"m-top":""} ${mOpen?"open":""} ${mOpen?"m-root-open":""} ${mOpen&&isGrp?"m-group-open":""} ${mDim?"m-dim":""} ${isGrp?"group-row":isNode?"node-row":isDom?"domain-row":""}" aria-expanded="${!!mOpen}" ${isGrp?`data-group="${esc(r.key)}" role="button" tabindex="0" title="点开看代理链"`:isNode?`data-node="${esc(r.key)}" role="button" tabindex="0" title="点开看节点详情"`:isDom?`data-domainrow="${esc(r.key)}" role="button" tabindex="0" title="点开看域名详情"`:isDev?`data-devicerow="${esc(r.key)}" role="button" tabindex="0" title="点开看设备详情"`:''}>
-  <span class="nm ${dim==="node"?"full":""}" title="${esc(disp(r.key))}">${domIcon}${icon}<span>${esc(disp(r.key))}</span>${isGrp&&mOpen&&cardMode("group")==="live"?groupTypeBadgeHtml(r.key):""}${isGrp&&!mOpen?mobileNextGroupHtml(r.key):""}${(isGrp||isNode||isDom||isDev)?'<span class="domain-chev">▾</span>':""}</span>${grpDetail}
+  <span class="nm ${dim==="node"?"full":""}" title="${esc(disp(r.key))}">${domIcon}${icon}<span>${esc(disp(r.key))}</span>${isGrp&&mOpen&&cardMode("group")==="live"?groupTypeBadgeHtml(r.key):""}${isNode&&mOpen&&cardMode("node")==="live"?viaBadgeHtml(r.key):""}${isGrp&&!mOpen?mobileNextGroupHtml(r.key):""}${(isGrp||isNode||isDom||isDev)?'<span class="domain-chev">▾</span>':""}</span>${grpDetail}
   ${isProv?`<span class="num prov-nodes" title="所选时段单节点流量达到1MB才计，1MB以下不计">${r.node_count||0}</span><span class="num num-total">${fmt(r.total)}</span>`
    :`<span class="num num-down">${fmt(r.down)}</span><span class="num num-up">${fmt(r.up)}</span><span class="num num-total">${fmt(r.total)}</span>`}
   <span class="barwrap"><div class="bar">${routeFor(dim)==="代理"?`<i style="width:${(r.total/max*100).toFixed(1)}%"></i>`:routeFor(dim)==="直连"?`<i class="purple" style="width:${(r.total/max*100).toFixed(1)}%"></i>`:`<i style="width:${((r.proxy||0)/max*100).toFixed(1)}%"></i><i class="purple" style="width:${((r.direct||0)/max*100).toFixed(1)}%"></i>`}</div></span></div>`+
@@ -3710,7 +3729,10 @@ async function ensureFull(){
   const st=(liveFull&&liveFull.stale)||[];
   if(liveFull&&!st.some(x=>["providers","proxies","rules"].includes(x)))return;
   await new Promise(r=>setTimeout(r,400))}}
-$("providerBtn").onclick=async()=>{await ensureFull();renderProviderPop()};
+/* v0.8.64 网页端供应商：点击立即用已有数据打开，后台刷新完再重渲染，不等接口 */
+$("providerBtn").onclick=()=>{renderProviderPop();
+ ensureFull().then(()=>{if($("popOverlay").classList.contains("open")
+  &&($("popPanel").querySelector("h2")||{}).textContent==="代理供应商")renderProviderPop()})};
 $("allGroupsBtn").onclick=()=>openAllGroups();
 $("rulesBtn").onclick=async()=>{await ensureFull();renderRulesPop()};
 $("connEntryBtn").onclick=()=>renderLogPop();
@@ -3778,7 +3800,7 @@ function renderProviderPop(){
   await testProviderNodes(p,tb);renderProviderPop()});
  bindDelayButtons($("popPanel"))}
 
-let mobileProviderOpen="",providerMobileSig="";
+let mobileProviderOpen="",providerMobileSig="",mobileProvTesting="",mobileProvCache=[];
 function providerCardHtml(p,expanded){
  const sub=p.subscription||{},used=(sub.upload||0)+(sub.download||0);
  const pct=sub.total?Math.min(100,used/sub.total*100):0;
@@ -3794,7 +3816,7 @@ function providerCardHtml(p,expanded){
   <div class="pm">已用 ${fmt(used)}${sub.total?" / "+fmt(sub.total):""}</div>
   <div class="pm">最近更新 ${agoText(manualUpdated["prov|"+p.name]||p.updatedAt)}</div>
   ${sub.total?`<div class="prov-bar"><i style="width:${pct.toFixed(1)}%;background:${barColor}"></i></div>`:""}
-  <button type="button" class="prov-upd" data-mobile-prov-update="${esc(p.name)}">更新</button>${expanded?`<button type="button" class="prov-test" data-mobile-prov-test="${esc(p.name)}">测速</button>`:""}
+  <button type="button" class="prov-upd" data-mobile-prov-update="${esc(p.name)}">更新</button>${expanded?`<button type="button" class="prov-test" data-mobile-prov-test="${esc(p.name)}"${mobileProvTesting===p.name?" disabled":""}>${mobileProvTesting===p.name?"测速中…":"测速"}</button>`:""}
   ${expanded?`<div class="provider-mobile-nodes">${(p.proxies||[]).map(n=>`<div class="prov-node-card">
    <div class="prov-node-name" title="${esc(n.name)}">${esc(n.name)}</div>
    <div class="prov-node-foot"><span class="prov-node-type"${n.dialer_proxy?` title="链式代理 · 底层拨号代理 ${esc(n.dialer_proxy)}"`:""}>${esc(n.type_label||n.type||"")}${chainHtml(n.dialer_proxy)}</span>
@@ -3802,9 +3824,11 @@ function providerCardHtml(p,expanded){
  </div>`}
 function renderMobileProviders(force){
  const box=$("providerMobileList");if(!box)return;
- const provs=((liveFull&&liveFull.providers)||[]).filter(p=>
+ let provs=((liveFull&&liveFull.providers)||[]).filter(p=>
   String(p.vehicleType||"").toLowerCase()!=="compatible");
- const sig=JSON.stringify([mobileProviderOpen,provs.map(p=>[p.name,p.alive,p.total_nodes,
+ /* v0.8.64 手机供应商测速：刷新拿到空数据时保留上次列表，不整表消失 */
+ if(provs.length)mobileProvCache=provs;else provs=mobileProvCache;
+ const sig=JSON.stringify([mobileProviderOpen,mobileProvTesting,provs.map(p=>[p.name,p.alive,p.total_nodes,
   p.updatedAt,(p.proxies||[]).map(n=>[n.name,measuredDelay(n.name)||n.delay])])]);
  if(!force&&sig===providerMobileSig)return;providerMobileSig=sig;
  box.innerHTML=provs.length?provs.map(p=>providerCardHtml(p,p.name===mobileProviderOpen)).join("")
@@ -3822,7 +3846,9 @@ function renderMobileProviders(force){
   else{up.disabled=false;up.textContent="更新失败";setTimeout(()=>{up.textContent="更新"},1600)}});
  box.querySelectorAll("[data-mobile-prov-test]").forEach(tb=>tb.onclick=async e=>{
   e.stopPropagation();const p=provs.find(x=>x.name===tb.dataset.mobileProvTest);
-  await testProviderNodes(p,tb);providerMobileSig="";renderMobileProviders(true)});
+  mobileProvTesting=tb.dataset.mobileProvTest;providerMobileSig="";renderMobileProviders(true);
+  try{await testProviderNodes(p,null)}finally{mobileProvTesting="";
+   providerMobileSig="";renderMobileProviders(true)}});
  bindDelayButtons(box)}
 async function mobileProviderBulk(kind){
  const provs=((liveFull&&liveFull.providers)||[]).filter(p=>
@@ -4097,7 +4123,8 @@ function renderLiveChain(){
  const _groups=(liveFull&&liveFull.proxies&&liveFull.proxies.groups)||[];
  const _sig=JSON.stringify([st.dim,st.group,st.sel,st.selDomain,
   conns.map(c=>[c.id,c.chain,c.host,c.route,Math.round(c.total/102400)]),
-  _groups.map(g=>[g.name,g.now,measuredDelay(g.now)||g.delay||0])]);
+  _groups.map(g=>[g.name,g.now,measuredDelay(g.now)||g.delay||0]),
+  conns.map(c=>(c.chain||[]).map(n=>dialerOfName(n)?1:0).join(""))]);
  if(st._liveSig===_sig&&st._rendered)return;st._liveSig=_sig;
  const _prevCols=$("chainCols"),_prevScroll=_prevCols?_prevCols.scrollLeft:0,
   _prevDom=_prevCols&&_prevCols.querySelector(".chain-col.domains"),
@@ -4155,7 +4182,7 @@ function renderLiveChain(){
  const _rootBadge=groupTypeBadgeHtml(st.group);
  const _rootNow=isAutoGroup(st.group)?(liveGroupInfo(st.group)||{}).now||"":"";
  let cols=`<div class="chain-col"><div class="chain-item"><div class="chain-node root ${_rootBadge?"has-smart-badge has-type-badge":""}" data-chain-path="[]"${isSmartGroup(st.group)?' data-smart-link="1"':""}>
-   <div class="nm">${iconHtml(st.group)}<span>${esc(st.group)}</span></div>
+   <div class="nm">${iconHtml(st.group)}<span>${esc(st.group)}</span>${st.dim==="node"?viaBadgeHtml(st.group):""}</div>
    <div class="vl">${conns.length} conns · ${fmt(total)}${_rootNow?" · 当前 "+esc(_rootNow):""}</div>${_rootBadge?`<span class="smart-side">${_rootBadge}</span>`:""}</div></div></div>`;
  for(let depth=0;depth<maxDepth;depth++){
   const merged={};
@@ -4193,7 +4220,7 @@ function renderLiveChain(){
     &&it.paths.some(path=>path.length===depth+1);
    const _dedupe=dedupeVl&&(isGroup||(st.dim==="device"&&depth===0));
    return `<div class="chain-item ${sw?"has-switch":""}"><div class="chain-node ${cls} ${isSel?"sel":""} ${inSel(it.paths)?"":"dim"} ${_dedupe?"dedupe-center":""} ${_sg?"has-smart-side":_badge?"has-smart-badge has-type-badge":""}" data-chain-path="${esc(JSON.stringify(it.paths))}" data-proxy="${it.proxy}" data-direct="${it.direct}" data-total="${it.total}"${_sg?` data-smart-node="${esc(it.name)}"`:""}${_link?' data-smart-link="1"':""}${_trailing?' data-smart-trailing="1"':""} role="button" tabindex="0">
-    <div class="nm">${iconHtml(it.name)}<span>${esc(it.name)}</span></div>
+    <div class="nm">${iconHtml(it.name)}<span>${esc(it.name)}</span>${!isGroup&&st.dim!=="device"?viaBadgeHtml(it.name):""}</div>
     ${dedupeVl&&(isGroup||(st.dim==="device"&&depth===0))?'<div class="vl vl-empty" aria-hidden="true">&nbsp;</div>':`<div class="vl">${it.conns.length} conns · ${fmt(it.total)}${isGroup&&isAutoGroup(it.name)&&(liveGroupInfo(it.name)||{}).now?" · 当前 "+esc(liveGroupInfo(it.name).now):""}${st.dim==="device"?"":delayHtml(delayTarget(it.name),d,"","",!isGroup)}</div>`}
     ${_side}
     </div>${sw}</div>`}).join("")
@@ -4372,6 +4399,10 @@ function isAutoGroup(name){return ["Auto","Fallback","Balance"].includes(groupTy
 function canSwitchGroup(name){return !!liveGroupInfo(name)&&!isAutoGroup(name)}
 function groupTypeBadgeHtml(name){const l=groupTypeBadgeLabel(name);
  return l?`<span class="smart-badge group-type-badge" data-group-type="${l}">${l}</span>`:""}
+/* v0.8.64 链式代理徽章：按 mihomo dialer-proxy 真实字段判断（后端下发 dialer_proxy，
+   dialerOfName 查节点/组内成员/供应商），不靠节点名猜；文字统一英文 Via，中英文模式一致 */
+function viaBadgeHtml(name){const dialer=dialerOfName(name);
+ return dialer?`<span class="smart-badge via-badge" data-via-badge title="Via ${esc(dialer)}">Via</span>`:""}
 function smartAncestor(ancestors){for(let i=(ancestors||[]).length-1;i>=0;i--)if(isSmartGroup(ancestors[i]))return ancestors[i];return ""}
 function smartBadgeHtml(){return `<span class="smart-badge">Smart</span>`}
 function smartWeightHtml(group,node){
@@ -5145,8 +5176,9 @@ function mobileExpandScrollShouldCollapse(startY,curY){
  if(top<0&&dy>0)return false; // 展开在上方，下滑把展开滑回来
  return true}
 function closeMobileGroupExpandOutside(){
+ // v0.8.64 历史与实时同策略：点展开区域外/安全区外滑动收起，安全区内不收
  const st=mobileExpand;
- if(!st||st.mode!=="live"||!["group","node"].includes(st.dim)||st.closing)return;
+ if(!st||!["group","node"].includes(st.dim)||st.closing)return;
  if(mobilePrefs.anim){st.closing=true;renderRows(st.dim);
   setTimeout(()=>{if(mobileExpand===st){mobileExpand=null;delete rowsSig[st.dim];renderRows(st.dim)}},240);return}
  collapseMobileLiveExpand()}

@@ -21,7 +21,7 @@ FLUSH_SEC = float(os.environ.get("BEACON_FLUSH_SEC", "10"))
 WS_ENABLED = os.environ.get("BEACON_WS", "1") != "0"
 WS_BACKOFF_MAX = float(os.environ.get("BEACON_WS_BACKOFF_MAX", "60"))
 WS_MAX_FRAME = 64 * 1024 * 1024
-VERSION = "0.8.63"
+VERSION = "0.8.64"
 _PROCESS_START = time.time()
 DEFAULT_DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
 # 核心运行时间只认后端核心本身：mihomo API 字段、本机核心进程启动时刻，
