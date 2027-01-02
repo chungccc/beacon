@@ -5,7 +5,7 @@
 "require rpc";
 "require ui";
 
-var BEACON_VERSION = "0.8.45";
+var BEACON_VERSION = null; // 实际版本从 /api/status 读取，不写死
 
 function fmtUptime(sec) {
 	sec = Math.max(0, Math.floor(sec || 0));
@@ -75,7 +75,7 @@ return view.extend({
 
 		o = s.option(form.DummyValue, "_version", _("Version"));
 		o.rawhtml = true;
-		o.default = '<span id="beacon-version">v' + BEACON_VERSION + '</span>';
+		o.default = '<span id="beacon-version">…</span>';
 
 		o = s.option(form.DummyValue, "_uptime", _("Uptime"));
 		o.rawhtml = true;
@@ -93,19 +93,24 @@ return view.extend({
 		fetch("http://" + window.location.hostname + ":" + port + "/api/status")
 			.then(function(r) { return r.json(); })
 			.then(function(st) {
+				BEACON_VERSION = st.version || null;
 				var v = document.getElementById("beacon-version");
-				if (v && st.version) v.textContent = "v" + st.version;
+				if (v) v.textContent = BEACON_VERSION ? "v" + BEACON_VERSION : "—";
 				var u = document.getElementById("beacon-uptime");
 				if (u) u.textContent = (st.uptime_sec != null) ? fmtUptime(st.uptime_sec) : "—";
 			}).catch(function() {
+				var v = document.getElementById("beacon-version");
+				if (v) v.textContent = "—";
 				var u = document.getElementById("beacon-uptime");
 				if (u) u.textContent = "—";
-			});
-		fetch("https://api.github.com/repos/chungccc/beacon/releases/latest")
+			}).then(function() {
+				return fetch("https://api.github.com/repos/chungccc/beacon/releases/latest");
+			})
 			.then(function(r) { return r.json(); })
 			.then(function(rel) {
 				var el = document.getElementById("beacon-update");
 				if (!el) return;
+				if (!BEACON_VERSION) { el.textContent = "—"; return; }
 				if (rel && rel.tag_name && newerVersion(rel.tag_name, BEACON_VERSION))
 					el.innerHTML = '<a href="' + rel.html_url + '" target="_blank" rel="noopener">' +
 						_("New version available:") + " " + rel.tag_name + "</a>";

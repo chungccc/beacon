@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Beacon 原型：mihomo 连接增量 -> SQLite 小时汇总 -> 独立页面。仅标准库。"""
-import base64, gzip, hashlib, io, json, os, re, sqlite3, ssl, struct, threading, time, urllib.request, urllib.error, ipaddress, socket, zipfile
+import base64, gzip, hashlib, io, json, os, re, shutil, sqlite3, ssl, struct, threading, time, urllib.request, urllib.error, ipaddress, socket, uuid, zipfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -21,7 +21,7 @@ FLUSH_SEC = float(os.environ.get("BEACON_FLUSH_SEC", "10"))
 WS_ENABLED = os.environ.get("BEACON_WS", "1") != "0"
 WS_BACKOFF_MAX = float(os.environ.get("BEACON_WS_BACKOFF_MAX", "60"))
 WS_MAX_FRAME = 64 * 1024 * 1024
-VERSION = "0.8.64"
+VERSION = "0.8.74"
 _PROCESS_START = time.time()
 DEFAULT_DELAY_TEST_URL = "https://www.gstatic.com/generate_204"
 # 核心运行时间只认后端核心本身：mihomo API 字段、本机核心进程启动时刻，
@@ -41,6 +41,9 @@ CROSS_SEP = "\x1f"
 
 _lock = threading.Lock()
 _settings_lock = threading.RLock()  # settings 读-改-写串行化，防分类被其它保存覆盖
+_db_maintenance_lock = threading.RLock()  # 恢复期间暂停采集落盘（flush 等待），防旧连接写已替换的库
+_status_rows_cache = [0.0, 0]  # /api/status 行数缓存10秒，不每次全表 COUNT
+_status_rows_lock = threading.Lock()
 _pending = {}          # (hour, dim, key) -> [up, down]
 _seen = {}             # conn id -> (up, down, last_seen_ts)
 _status = {"ok": False, "msg": "未配置", "mode": "未启动", "last_poll": 0, "connections": 0, "total_up": 0, "total_down": 0, "ws_failures": 0, "ws_backoff_sec": 0}
@@ -145,31 +148,62 @@ def node_region(node, mapping=None):
             return alias.get(region, region)
     return "未知"
 
+def _safe_int(v, default, lo=None, hi=None):
+    """设置坏值容错：非数字/布尔/NaN 回退默认，数字字符串可转，范围钳制。"""
+    if isinstance(v, bool):
+        return default
+    try:
+        n = float(str(v).strip()) if isinstance(v, str) else float(v)
+    except Exception:
+        return default
+    if n != n or n in (float("inf"), float("-inf")):
+        return default
+    n = int(n)
+    if lo is not None: n = max(lo, n)
+    if hi is not None: n = min(hi, n)
+    return n
+
+def _safe_bool(v, default):
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, str):
+        if v.strip().lower() in ("true", "1", "yes", "on"): return True
+        if v.strip().lower() in ("false", "0", "no", "off", ""): return False
+        return default
+    if isinstance(v, (int, float)):
+        return bool(v)
+    return default
+
 def load_settings():
     try:
         with open(SETTINGS, encoding="utf-8") as f:
             s = json.load(f)
     except Exception:
         s = {}
+    if not isinstance(s, dict):  # 设置文件被写成列表/字符串等坏值，整份回退默认不崩
+        s = {}
     # 自定义背景只认显式 bg_history/bg_realtime=custom；旧版仅 bg_mode=custom 仍迁移为热力，不复活旧图
     bg_history = s.get("bg_history") if s.get("bg_history") in ("default", "heat", "custom") else ("heat" if s.get("bg_mode") in ("heat", "custom") else "default")
     bg_realtime = s.get("bg_realtime") if s.get("bg_realtime") in ("default", "blue", "custom") else "blue"
-    try:
-        custom_bg_version = int(s.get("custom_bg_version") or 0)
-    except Exception:
-        custom_bg_version = 0
-    return {"mihomo_url": s.get("mihomo_url", os.environ.get("MIHOMO_URL", "http://127.0.0.1:9090")),
-            "secret": s.get("secret", os.environ.get("MIHOMO_SECRET", "")),
-            "retention_days": int(s.get("retention_days", RETENTION_DAYS)),
-            "auto_refresh": bool(s.get("auto_refresh", True)),
-            "refresh_sec": int(s.get("refresh_sec", 30)),
+    custom_bg_version = _safe_int(s.get("custom_bg_version"), 0, 0)
+    mihomo_url = s.get("mihomo_url")
+    if not isinstance(mihomo_url, str) or not mihomo_url.strip():
+        mihomo_url = os.environ.get("MIHOMO_URL", "http://127.0.0.1:9090")
+    secret = s.get("secret")
+    if not isinstance(secret, str):
+        secret = os.environ.get("MIHOMO_SECRET", "")
+    return {"mihomo_url": mihomo_url,
+            "secret": secret,
+            "retention_days": _safe_int(s.get("retention_days"), RETENTION_DAYS, 1, 365),
+            "auto_refresh": _safe_bool(s.get("auto_refresh"), True),
+            "refresh_sec": _safe_int(s.get("refresh_sec"), 30, 5, 600),
             "region_keywords": s.get("region_keywords", "") if isinstance(s.get("region_keywords", ""), str)
                 else region_keywords_text(parse_region_keywords(s.get("region_keywords"))),
             "bg_mode": bg_history,
             "bg_history": bg_history,
             "bg_realtime": bg_realtime,
             "custom_bg_version": custom_bg_version,
-            "card_opacity": max(40, min(100, int(s.get("card_opacity", 92)))),
+            "card_opacity": _safe_int(s.get("card_opacity"), 92, 40, 100),
             "layout": normalize_layout(s.get("layout")),
             "group_categories": normalize_group_categories(s.get("group_categories")),
             "group_category_tab": normalize_group_category_tab(s.get("group_category_tab")),
@@ -255,7 +289,7 @@ def normalize_group_categories(v):
         return None
     raw_members = v.get("members") if isinstance(v.get("members"), dict) else {}
     keep = []
-    for k in v.get("keep_empty") or []:
+    for k in (v.get("keep_empty") if isinstance(v.get("keep_empty"), list) else []):
         if isinstance(k, str) and k.strip() and k.strip() not in AUTO_GROUP_CATS and k.strip() not in keep:
             keep.append(k.strip()[:60])
     members = {}
@@ -276,17 +310,40 @@ def normalize_group_categories(v):
     except Exception: updated_at = 0
     return {"members": members, "keep_empty": keep, "version": version, "updated_at": updated_at}
 
-LAYOUT_ROWS = ("top", "map", "pair1", "pair2")
-def normalize_layout(v):
+LAYOUT_ROWS = ("top", "group", "node", "map", "pair2")
+def _normalize_layout_side(v):
     v = v if isinstance(v, dict) else {}
-    rows = [x for x in v.get("rows", []) if x in LAYOUT_ROWS]
-    rows += [x for x in LAYOUT_ROWS if x not in rows]
+    rows = []
+    for x in (v.get("rows") if isinstance(v.get("rows"), list) else []):
+        # 迁移：donut 行丢弃，pair1 在原位拆成 group,node
+        cand = ("group", "node") if x == "pair1" else (x,)
+        for c in cand:
+            if c in LAYOUT_ROWS and c not in rows:
+                rows.append(c)
+    for i, x in enumerate(LAYOUT_ROWS):
+        if x not in rows:
+            rows.insert(min(i, len(rows)), x)
     pairs = {}
-    for k, default in (("pair1", ["group", "node"]), ("pair2", ["domain", "device"])):
-        cur = [x for x in (v.get("pairs") or {}).get(k, []) if x in default]
+    for k, default in (("pair2", ["domain", "device"]),):
+        pairs_in = v.get("pairs") if isinstance(v.get("pairs"), dict) else {}
+        cur_in = pairs_in.get(k) if isinstance(pairs_in.get(k), list) else []
+        cur = [x for x in cur_in if x in default]
         cur += [x for x in default if x not in cur]
         pairs[k] = cur
-    return {"rows": rows, "pairs": pairs}
+    hidden_in = v.get("hidden") if isinstance(v.get("hidden"), dict) else {}
+    hidden = {k: True for k in LAYOUT_ROWS if hidden_in.get(k)}
+    if hidden_in.get("pair1"):
+        hidden["group"] = True; hidden["node"] = True
+    return {"rows": rows, "pairs": pairs, "hidden": hidden}
+def normalize_layout(v):
+    v = v if isinstance(v, dict) else {}
+    if isinstance(v.get("history"), dict) or isinstance(v.get("live"), dict):
+        hist = _normalize_layout_side(v.get("history"))
+        live = _normalize_layout_side(v.get("live") or v.get("history"))
+        return {"history": hist, "live": live}
+    hist = _normalize_layout_side(v)
+    import copy as _copy
+    return {"history": hist, "live": _copy.deepcopy(hist)}
 
 def save_settings(s):
     tmp = SETTINGS + ".tmp"
@@ -387,13 +444,19 @@ def export_data_bytes():
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         if os.path.exists(DB):
-            tmp = DB + ".export.tmp"
-            src = sqlite3.connect(DB); dst = sqlite3.connect(tmp)
+            # 唯一临时名：两人同时导出不互相覆盖；finally 清理残留
+            tmp = DB + ".export-" + uuid.uuid4().hex + ".tmp"
             try:
-                src.backup(dst)
+                src = sqlite3.connect(DB); dst = sqlite3.connect(tmp)
+                try:
+                    src.backup(dst)
+                finally:
+                    dst.close(); src.close()
+                z.write(tmp, "beacon.db")
             finally:
-                dst.close(); src.close()
-            z.write(tmp, "beacon.db"); os.remove(tmp)
+                for suffix in ("", "-wal", "-shm"):
+                    try: os.remove(tmp + suffix)
+                    except OSError: pass
         settings = load_settings(); settings.pop("secret", None)
         z.writestr("settings.json", json.dumps(settings, ensure_ascii=False, indent=2))
         for name in ("device-names.json",):
@@ -403,47 +466,141 @@ def export_data_bytes():
             "exported_at":int(time.time()),"secret_included":False}, ensure_ascii=False))
     return buf.getvalue()
 
+# 恢复包解压上限：防压缩炸弹。ZIP 本身 250MB，解压后逐文件+总量再限，
+# 分块读实际计数，不只信 ZIP 元数据里的 file_size。
+_RESTORE_LIMITS = {"beacon.db": 300 * 1024 * 1024,
+                   "settings.json": 1024 * 1024,
+                   "device-names.json": 1024 * 1024,
+                   "manifest.json": 1024 * 1024}
+_RESTORE_TOTAL_MAX = 310 * 1024 * 1024
+
+def _read_restore_entry(z, info, limit, total_so_far):
+    chunks, total = [], 0
+    with z.open(info) as f:
+        while True:
+            chunk = f.read(256 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > limit:
+                raise ValueError("恢复包文件过大：" + info.filename)
+            if total_so_far + total > _RESTORE_TOTAL_MAX:
+                raise ValueError("恢复包解压总量过大")
+            chunks.append(chunk)
+    return b"".join(chunks)
+
 def restore_data_bytes(raw):
-    """恢复导出包：只认白名单文件，数据库先验完整性，恢复前留一份当前库副本。"""
+    """恢复导出包：先全部校验再替换，任一步失败回滚到恢复前；
+    恢复期间持维护锁，采集落盘（flush）等待，不写已替换的库。"""
     if len(raw) > 250 * 1024 * 1024: raise ValueError("恢复包超过 250MB")
     try: z = zipfile.ZipFile(io.BytesIO(raw))
     except Exception: raise ValueError("恢复包不是有效 ZIP")
-    names = set(z.namelist())
+    infos = z.infolist()
+    if len(infos) > 4: raise ValueError("恢复包文件过多")
+    names = [i.filename for i in infos]
+    if len(set(names)) != len(names): raise ValueError("恢复包含重复文件")
     if "beacon.db" not in names: raise ValueError("恢复包缺少 beacon.db")
-    allowed = {"beacon.db","settings.json","device-names.json","manifest.json"}
-    if names - allowed: raise ValueError("恢复包含未知文件")
-    db_raw = z.read("beacon.db")
-    tmp = DB + ".restore.tmp"
-    with open(tmp, "wb") as f: f.write(db_raw)
-    try:
-        c = sqlite3.connect(tmp)
-        ok = c.execute("PRAGMA integrity_check").fetchone()[0]
-        tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        c.close()
-        if ok != "ok" or "hourly" not in tables: raise ValueError("恢复包数据库无效")
-        if os.path.exists(DB):
-            bak = DB + ".pre-restore-" + time.strftime("%Y%m%d%H%M%S")
-            src = sqlite3.connect(DB); dst = sqlite3.connect(bak)
-            try: src.backup(dst)
-            finally: dst.close(); src.close()
-        os.replace(tmp, DB)
-        for suffix in ("-wal", "-shm"):
-            try: os.remove(DB + suffix)
-            except OSError: pass
-    finally:
-        try: os.remove(tmp)
-        except OSError: pass
-    if "settings.json" in names:
+    if set(names) - set(_RESTORE_LIMITS): raise ValueError("恢复包含未知文件")
+    # 解压前先按元数据拦一道，再分块实读计数拦造假
+    payload, total = {}, 0
+    for info in infos:
+        if info.file_size > _RESTORE_LIMITS[info.filename]:
+            raise ValueError("恢复包文件过大：" + info.filename)
+        payload[info.filename] = _read_restore_entry(
+            z, info, _RESTORE_LIMITS[info.filename], total)
+        total += len(payload[info.filename])
+    # 全部校验（DB 完整性 + JSON 可解析）通过后才动现有数据
+    incoming_settings = None
+    if "settings.json" in payload:
         try:
-            incoming = json.loads(z.read("settings.json").decode("utf-8"))
-            if isinstance(incoming, dict):
-                cur = load_settings(); incoming.pop("secret", None)
-                cur.update({k:v for k,v in incoming.items() if k in cur})
+            incoming_settings = json.loads(payload["settings.json"].decode("utf-8"))
+        except Exception:
+            raise ValueError("恢复包 settings.json 无效")
+        if not isinstance(incoming_settings, dict):
+            raise ValueError("恢复包 settings.json 无效")
+    if "device-names.json" in payload:
+        try:
+            dn = json.loads(payload["device-names.json"].decode("utf-8"))
+        except Exception:
+            raise ValueError("恢复包 device-names.json 无效")
+        if not isinstance(dn, dict):
+            raise ValueError("恢复包 device-names.json 无效")
+    if "manifest.json" in payload:
+        try:
+            json.loads(payload["manifest.json"].decode("utf-8"))
+        except Exception:
+            raise ValueError("恢复包 manifest.json 无效")
+    with _db_maintenance_lock, _settings_lock:
+        tmp = DB + ".restore-" + uuid.uuid4().hex + ".tmp"
+        bak = None
+        # 回滚快照：现有设置/设备名原文（不存在记 None）
+        def _snapshot(fp):
+            try:
+                with open(fp, "rb") as f: return f.read()
+            except OSError:
+                return None
+        old_settings_raw = _snapshot(SETTINGS)
+        device_fp = os.path.join(DATA, "device-names.json")
+        old_device_raw = _snapshot(device_fp)
+        db_existed = os.path.exists(DB)
+        replaced = False
+        try:
+            with open(tmp, "wb") as f: f.write(payload["beacon.db"])
+            c = sqlite3.connect(tmp)
+            try:
+                ok = c.execute("PRAGMA integrity_check").fetchone()[0]
+                tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            finally:
+                c.close()
+            if ok != "ok" or "hourly" not in tables: raise ValueError("恢复包数据库无效")
+            if db_existed:
+                bak = DB + ".pre-restore-" + time.strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:8]
+                src = sqlite3.connect(DB); dst = sqlite3.connect(bak)
+                try: src.backup(dst)
+                finally: dst.close(); src.close()
+            os.replace(tmp, DB); replaced = True
+            for suffix in ("-wal", "-shm"):
+                try: os.remove(DB + suffix)
+                except OSError: pass
+            if incoming_settings is not None:
+                cur = load_settings()
+                incoming = dict(incoming_settings); incoming.pop("secret", None)
+                cur.update({k: v for k, v in incoming.items() if k in cur})
                 save_settings(cur)
-        except Exception: pass
-    for name in ("device-names.json",):
-        if name in names:
-            with open(os.path.join(DATA, name), "wb") as f: f.write(z.read(name))
+            if "device-names.json" in payload:
+                dtmp = device_fp + "." + uuid.uuid4().hex + ".tmp"
+                try:
+                    with open(dtmp, "wb") as f: f.write(payload["device-names.json"])
+                    os.replace(dtmp, device_fp)
+                finally:
+                    try: os.remove(dtmp)
+                    except OSError: pass
+                _device_names["loaded"] = False
+            with _status_rows_lock:
+                _status_rows_cache[0] = 0.0
+        except Exception:
+            if replaced:  # 已替换才需回滚；校验阶段失败现有数据未动
+                try:
+                    if bak and os.path.exists(bak):
+                        shutil.copyfile(bak, DB)
+                    elif not db_existed:
+                        os.remove(DB)
+                    for suffix in ("-wal", "-shm"):
+                        try: os.remove(DB + suffix)
+                        except OSError: pass
+                    for fp, old_raw in ((SETTINGS, old_settings_raw), (device_fp, old_device_raw)):
+                        if old_raw is None:
+                            try: os.remove(fp)
+                            except OSError: pass
+                        else:
+                            with open(fp, "wb") as f: f.write(old_raw)
+                    _device_names["loaded"] = False
+                except Exception:
+                    pass
+            raise
+        finally:
+            try: os.remove(tmp)
+            except OSError: pass
     return {"ok": True, "msg": "数据恢复完成，密钥未包含在导出包中，请确认连接设置"}
 
 
@@ -785,6 +942,11 @@ def process_snapshot(conns, ts=None):
         del _seen[cid]
 
 def flush():
+    # 恢复期间等待维护锁：采集增量留在 _pending 内存，恢复完再落盘，不写旧库/半替换库
+    with _db_maintenance_lock:
+        return _flush_locked()
+
+def _flush_locked():
     with _lock:
         items = list(_pending.items()); _pending.clear()
     if not items:
@@ -3497,6 +3659,36 @@ def group_icons():
 
 _icon_bytes_cache = {}
 _ICON_MAX_BYTES = 4 * 1024 * 1024  # 图标完整读取上限；超限宁可不显示，绝不截断成半截
+
+def _icon_url_blocked(url):
+    """图标抓取防内网探测：解析主机全部地址，任一为回环/私有/链路本地/
+    保留/组播/未指定即拒绝；解析失败也拒绝。重定向逐跳同样校验。"""
+    try:
+        u = urlparse(url)
+        if u.scheme not in ("http", "https") or not u.hostname:
+            return True
+        port = u.port or (443 if u.scheme == "https" else 80)
+        infos = socket.getaddrinfo(u.hostname, port, proto=socket.IPPROTO_TCP)
+    except Exception:
+        return True
+    if not infos:
+        return True
+    for info in infos:
+        try:
+            ip = ipaddress.ip_address(info[4][0])
+        except Exception:
+            return True
+        if (ip.is_loopback or ip.is_private or ip.is_link_local
+                or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
+            return True
+    return False
+
+class _IconRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """重定向逐跳校验目标，跳到内网地址直接拒绝。"""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if _icon_url_blocked(newurl):
+            raise urllib.error.HTTPError(newurl, code, "图标重定向到内网地址已拒绝", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 def icon_bytes(name):
     url = group_icons().get(name, "")
     if not url: return None, None
@@ -3509,8 +3701,11 @@ def icon_bytes(name):
             if not ct.startswith("image/") or len(data) > _ICON_MAX_BYTES:
                 return None, None
         elif url.startswith(("http://", "https://")):
+            if _icon_url_blocked(url):
+                return None, None
             req = urllib.request.Request(url, headers={"User-Agent": "Beacon/" + VERSION})
-            with urllib.request.urlopen(req, timeout=6) as r:
+            opener = urllib.request.build_opener(_IconRedirectHandler)
+            with opener.open(req, timeout=6) as r:
                 ct = (r.headers.get_content_type() or "")
                 if not ct.startswith("image/"): return None, None
                 try:
@@ -3542,13 +3737,72 @@ HTML = _HTML_RAW.replace("__BEACON_VERSION__", VERSION)
 HTML_ETAG = '"' + hashlib.sha256((VERSION + "\0" + HTML).encode()).hexdigest() + '"'
 WORLD_ETAG = '"' + hashlib.sha256((VERSION + "\0world").encode()).hexdigest() + '"'
 
+def _db_rows_cached():
+    """状态行数缓存10秒：页面定时刷新状态不每次全表 COUNT。"""
+    now = time.time()
+    with _status_rows_lock:
+        if now - _status_rows_cache[0] < 10:
+            return _status_rows_cache[1]
+    c = db()
+    try:
+        rows_n = c.execute("SELECT COUNT(*) FROM hourly").fetchone()[0]
+    finally:
+        c.close()
+    with _status_rows_lock:
+        _status_rows_cache[0] = now; _status_rows_cache[1] = rows_n
+    return rows_n
+
+def _content_length(raw):
+    """解析 Content-Length：缺失为0，负数/非数字返回 None（拒绝）。"""
+    if raw is None or str(raw).strip() == "":
+        return 0
+    try:
+        n = int(str(raw).strip())
+    except Exception:
+        return None
+    return n if n >= 0 else None
+
+_HTTP_SEMAPHORE = threading.BoundedSemaphore(16)  # 同时最多16个请求线程，超限503
+class BeaconHTTPServer(ThreadingHTTPServer):
+    """线程上限：信号量满时直接回503不建线程，防慢请求占满路由器。"""
+    daemon_threads = True
+    request_queue_size = 128
+    def process_request(self, request, client_address):
+        if not _HTTP_SEMAPHORE.acquire(blocking=False):
+            try:
+                body = b'{"error":"busy"}'
+                request.sendall(b"HTTP/1.1 503 Service Unavailable\r\n"
+                                b"Content-Type: application/json\r\n"
+                                b"Content-Length: " + str(len(body)).encode() + b"\r\n"
+                                b"Connection: close\r\n\r\n" + body)
+            except Exception:
+                pass
+            try:
+                request.shutdown(socket.SHUT_RDWR)
+            except Exception:
+                pass
+            try:
+                request.close()
+            except Exception:
+                pass
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            _HTTP_SEMAPHORE.release()
+            raise
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            _HTTP_SEMAPHORE.release()
+
 class H(BaseHTTPRequestHandler):
     timeout = 15  # socket 超时保护，慢/半开连接不无限占线程
     def log_message(self, *a): pass
-    def send_json(self, obj, code=200, cors=False):
+    def send_json(self, obj, code=200):
         body = json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code)
-        if cors: self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
@@ -3629,9 +3883,7 @@ class H(BaseHTTPRequestHandler):
         elif u.path == "/api/status":
             s = load_settings()
             size = os.path.getsize(DB) if os.path.exists(DB) else 0
-            c = db()
-            try: rows_n = c.execute("SELECT COUNT(*) FROM hourly").fetchone()[0]
-            finally: c.close()
+            rows_n = _db_rows_cached()
             self.send_json({**_status, "version": VERSION, "uptime_sec": max(0, int(time.time() - _PROCESS_START)),
                             "mihomo_url": s["mihomo_url"], "has_secret": bool(s["secret"]), "configured": connection_configured(), "data_path": os.path.abspath(DATA), "db_path": os.path.abspath(DB),
                             "db_bytes": size, "db_rows": rows_n,
@@ -3646,7 +3898,7 @@ class H(BaseHTTPRequestHandler):
                             "group_categories": s["group_categories"], "group_category_tab": s["group_category_tab"],
                             "delay_thresholds": s["delay_thresholds"], "language": s["language"],
                             "mobile_default_mode": s["mobile_default_mode"],
-                            "node_display": s["node_display"], "delay_test": s["delay_test"]}, cors=True)
+                            "node_display": s["node_display"], "delay_test": s["delay_test"]})
         elif u.path == "/api/custom-bg":
             fp = custom_bg_path()
             if not fp:
@@ -3834,7 +4086,9 @@ class H(BaseHTTPRequestHandler):
                 pass
     def do_POST(self):
         u = urlparse(self.path)
-        length = int(self.headers.get("Content-Length") or 0)
+        length = _content_length(self.headers.get("Content-Length"))
+        if length is None:
+            return self.send_json({"error": "Content-Length 无效"}, 400)
         if u.path == "/api/data/restore":
             if length > 250 * 1024 * 1024:
                 return self.send_json({"ok": False, "error": "恢复包超过 250MB"}, 400)
@@ -3859,11 +4113,15 @@ class H(BaseHTTPRequestHandler):
             except ValueError as e:
                 return self.send_json({"ok": False, "error": str(e)}, 400)
         if u.path == "/api/custom-bg/delete":
+            if length > 1024 * 1024:
+                return self.send_json({"error": "请求过大"}, 413)
             if length:
                 self.rfile.read(min(length, 65536))
             info = delete_custom_bg()
             return self.send_json({"ok": True, "msg": "自定义背景已删除", "custom_bg": info,
                                    "custom_bg_version": info["version"]})
+        if length > 1024 * 1024:  # 普通 JSON 接口上限1MB
+            return self.send_json({"error": "请求过大"}, 413)
         try:
             body = json.loads(self.rfile.read(length) or b"{}")
         except Exception:
@@ -3970,9 +4228,7 @@ def _start_background_init():
 def main():
     port = int(os.environ.get("BEACON_PORT", "3031"))
     # 先绑定监听再初始化：装完新版立刻能打开页面，不等 GeoIP/cleanup
-    server = ThreadingHTTPServer(("0.0.0.0", port), H)
-    server.daemon_threads = True
-    server.request_queue_size = 128
+    server = BeaconHTTPServer(("0.0.0.0", port), H)
     print("Beacon http://0.0.0.0:%d  数据目录 %s" % (port, DATA), flush=True)
     _start_background_init()
     server.serve_forever()

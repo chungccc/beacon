@@ -30,6 +30,7 @@ main{padding-top:6px;padding-bottom:32px}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btnrow button{height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(180,192,205,.55);background:transparent;color:#5b6a78;font-size:13px;cursor:pointer;opacity:.75;transition:.15s}
 .btnrow button:hover{opacity:1;border-color:#b9c6d4;color:#2b3644}
+.layout-tabs{display:flex;gap:8px;margin:4px 0 12px}.layout-tabs button{white-space:nowrap;text-align:center}
 .btnrow button.on{background:var(--sel);border-color:var(--sel);color:#fff;opacity:1;font-weight:600}
 .gear{width:32px;height:32px;min-width:32px;flex:0 0 32px;padding:0;border-radius:50%;border:1px solid rgba(215,224,234,.8);background:rgba(255,255,255,.55);color:#8a919c;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:none}
 .gear svg{display:block;width:15px;height:15px;opacity:.65;transition:opacity .15s}
@@ -131,10 +132,10 @@ footer{padding-bottom:24px;color:#9aa7b4;font-size:12px;opacity:.72}
 .group-icon-badge .gemoji{font-size:15px}
 .group-icon-badge .dist-dot{width:9px;height:9px}
 /* 主域名/策略组溯源分布 */
-.domain-row,.group-row,.node-row,.region-row{cursor:pointer;outline:none}.domain-row:focus-visible,.group-row:focus-visible,.node-row:focus-visible,.region-row:focus-visible,.rule-cell:focus-visible{outline:2px solid #93c5fd;outline-offset:1px}.rule-cell{outline:none}.domain-row:hover,.group-row:hover{border-color:#93c5fd;background:rgba(248,251,255,.78)}
-.domain-row.open,.group-row.open{border-color:#93c5fd;background:rgba(248,251,255,.78)}
+.domain-row,.group-row,.node-row,.device-row,.region-row{cursor:pointer;outline:none}.domain-row:focus-visible,.group-row:focus-visible,.node-row:focus-visible,.region-row:focus-visible,.rule-cell:focus-visible{outline:2px solid #93c5fd;outline-offset:1px}.rule-cell{outline:none}.domain-row:hover,.group-row:hover,.node-row:hover,.device-row:hover{border-color:#93c5fd;background:rgba(248,251,255,.78)}
+.domain-row.open,.group-row.open,.node-row.open,.device-row.open{border-color:#93c5fd;background:rgba(248,251,255,.78)}
 .domain-chev{color:#8a97a5;font-size:13px;flex:none;transition:.15s}
-.domain-row.open .domain-chev,.group-row.open .domain-chev{transform:rotate(180deg);color:var(--proxy)}
+.domain-row.open .domain-chev,.group-row.open .domain-chev,.node-row.open .domain-chev,.device-row.open .domain-chev{transform:rotate(180deg);color:var(--proxy)}
 .group-dist{margin:-2px 0 10px;padding:13px 16px 9px;border:1px solid #dbeafe;border-radius:16px;background:rgba(248,251,255,.66)}
 .dist-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
 .dist-title{font-size:13px;font-weight:600;color:#5b6a78}.dist-note{font-size:12px;color:#9aa7b4;text-align:right}
@@ -357,7 +358,7 @@ section[data-row]{margin:16px 0}section[data-row]>.card{margin:0}
   font-size:12.5px;color:#5b6a78;min-width:0;padding:0 2px}
  #mobileNav button.on{background:rgba(249,115,22,.18);color:#ea580c;font-weight:600}
  body.live-bg #mobileNav button.on{background:rgba(22,119,255,.16);color:#1677ff}
- body[data-mpage="1"] section[data-row="pair1"],body[data-mpage="1"] section[data-row="pair2"],
+ body[data-mpage="1"] section[data-row="group"],body[data-mpage="1"] section[data-row="node"],body[data-mpage="1"] section[data-row="pair2"],
  body[data-mpage="2"] section[data-row="top"],body[data-mpage="2"] section[data-row="map"],
  body[data-mpage="3"] section[data-row="top"],body[data-mpage="3"] section[data-row="map"],
  body[data-mpage="4"] section[data-row="top"],body[data-mpage="4"] section[data-row="map"]{display:none}
@@ -596,7 +597,7 @@ header{flex-wrap:nowrap;gap:14px}
  .sel-item{padding:10px 11px;min-height:60px}
  .sel-side{display:none}
  body[data-mpage="6"] section[data-row="top"],body[data-mpage="6"] section[data-row="map"],
- body[data-mpage="6"] section[data-row="pair1"]{display:none}
+ body[data-mpage="6"] section[data-row="group"],body[data-mpage="6"] section[data-row="node"]{display:none}
  body[data-mpage="4"] .rank-card:not([data-card="domain"]),
  body[data-mpage="6"] .rank-card:not([data-card="device"]){display:none}
  #mobileNav button{font-size:12px}
@@ -763,8 +764,8 @@ body.offline #offlineBar{display:block}
  /* 栏目显隐：概览去地区，底部地区单独一页 */
  body[data-mpage="1"] section[data-row="map"]{display:none!important}
  body[data-mpage="2"] section[data-row="pair2"],body[data-mpage="3"] section[data-row="pair2"],
- body[data-mpage="4"] section[data-row="pair1"],body[data-mpage="6"] section[data-row="pair1"],
- body[data-mpage="7"] section[data-row="top"],body[data-mpage="7"] section[data-row="pair1"],
+ body[data-mpage="4"] section[data-row="group"],body[data-mpage="4"] section[data-row="node"],body[data-mpage="6"] section[data-row="group"],body[data-mpage="6"] section[data-row="node"],
+ body[data-mpage="7"] section[data-row="top"],body[data-mpage="7"] section[data-row="group"],body[data-mpage="7"] section[data-row="node"],
  body[data-mpage="7"] section[data-row="pair2"]{display:none!important}
  body[data-mpage="7"] section[data-row="map"]{display:block!important}
  /* 顶层同色卡：策略组/节点/域名/设备/地区同一底色，点开展开 */
@@ -1060,7 +1061,7 @@ body.m-no-anim .m-group-expand{animation:none!important}
 .head-right #badge{padding:0 12px}
 .head-right .gear{width:34px;min-width:34px;flex-basis:34px;border-radius:999px}
 #langSeg button,#mLangSeg button{height:34px;box-sizing:border-box}
-body.lang-en .card-title,body.lang-en .btnrow button,body.lang-en .tool-btn,body.lang-en .clear-btn,body.lang-en .time-btn,body.lang-en #mobileNav button,body.lang-en .side button,body.lang-en .cat-tabs button,body.lang-en .route-menu button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.lang-en .card-title,body.lang-en .btnrow button,body.lang-en .tool-btn,body.lang-en .clear-btn,body.lang-en .time-btn,body.lang-en #mobileNav button,body.lang-en .side button,body.lang-en .cat-tabs button,body.lang-en .layout-tabs button,body.lang-en .route-menu button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .node-controls{display:inline-flex;align-items:center;gap:6px;flex:none}
 .node-controls select{height:32px;padding:0 26px 0 11px;border-radius:999px;border:1px solid rgba(180,192,205,.55);background:transparent;color:#5b6a78;font-size:12.5px;opacity:.9;max-width:132px;white-space:nowrap}
 .sel-grid{grid-auto-rows:1fr}
@@ -1252,7 +1253,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;
 /* 顶部/底部文字叠加处渐变过渡，不用硬边遮罩 */
 .super-overlay::after{content:"";position:absolute;left:0;right:0;top:0;height:190px;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(255,250,243,.82) 0%,rgba(255,250,243,.52) 38%,rgba(255,250,243,.20) 68%,rgba(255,250,243,0) 100%)}
 .super-overlay.live::after{background:linear-gradient(to bottom,rgba(245,249,255,.82) 0%,rgba(245,249,255,.52) 38%,rgba(245,249,255,.20) 68%,rgba(245,249,255,0) 100%)}
-.super-bottom::before{content:"";position:fixed;left:0;right:0;bottom:0;height:200px;z-index:-1;pointer-events:none;background:linear-gradient(to top,rgba(255,250,243,.84) 0%,rgba(255,250,243,.54) 38%,rgba(255,250,243,.20) 68%,rgba(255,250,243,0) 100%)}
+/* 底部渐变只留左侧说明卡范围，右侧无菜单不遮卡片；向右淡出无硬边 */
+.super-bottom::before{content:"";position:fixed;left:0;width:min(640px,62vw);bottom:0;height:200px;z-index:-1;pointer-events:none;background:linear-gradient(to top,rgba(255,250,243,.84) 0%,rgba(255,250,243,.54) 38%,rgba(255,250,243,.20) 68%,rgba(255,250,243,0) 100%);-webkit-mask-image:linear-gradient(to right,#000 72%,transparent 100%);mask-image:linear-gradient(to right,#000 72%,transparent 100%)}
 .super-overlay.live .super-bottom::before{background:linear-gradient(to top,rgba(245,249,255,.84) 0%,rgba(245,249,255,.54) 38%,rgba(245,249,255,.20) 68%,rgba(245,249,255,0) 100%)}
 .super-toolbar,.super-bottom{transition:opacity .6s ease}
 .super-overlay.chrome-hidden .super-toolbar,.super-overlay.chrome-hidden .super-bottom{opacity:0;pointer-events:none}
@@ -1260,7 +1262,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;
 .super-bottom::before{transition:opacity .6s ease}.super-overlay.chrome-hidden .super-bottom::before{opacity:0}
 .super-toolbar{position:absolute;z-index:8;left:14px;right:14px;top:14px;display:flex;align-items:center;gap:clamp(4px,.45vw,8px);flex-wrap:nowrap;pointer-events:none}
 .super-toolbar>*{pointer-events:auto}
-.super-title{position:relative;flex:0 0 auto;height:var(--super-control-h);margin-right:auto;text-shadow:0 1px 10px rgba(255,255,255,.9),0 1px 2px rgba(255,255,255,.9)}.super-brand{display:flex;align-items:center;gap:8px;height:var(--super-control-h)}.super-brand img{width:32px;height:32px;display:block}.super-brand b{font-size:24px;letter-spacing:.2px}.super-brand span{font-size:13px;font-weight:650;color:#64748b}.super-brand .super-live-note{font-size:12.5px;font-weight:600;color:#475569;white-space:nowrap}.super-title #superNote{position:absolute;left:0;top:calc(var(--super-control-h) + 3px);color:#475569;font-size:12.5px;white-space:nowrap}
+.super-title{position:relative;flex:0 0 auto;height:var(--super-control-h);margin-right:auto;text-shadow:0 1px 10px rgba(255,255,255,.9),0 1px 2px rgba(255,255,255,.9)}.super-brand{display:flex;align-items:baseline;gap:8px;height:var(--super-control-h)}.super-brand img{width:32px;height:32px;display:block;align-self:center}.super-brand b{font-size:24px;letter-spacing:.2px}.super-brand span{font-size:13px;font-weight:650;color:#64748b}.super-brand .super-live-note{font-size:12.5px;font-weight:600;color:#475569;white-space:nowrap}.super-title #superNote{position:absolute;left:0;top:calc(var(--super-control-h) + 3px);color:#475569;font-size:12.5px;white-space:nowrap}
 .super-seg{display:flex;align-items:center;flex:0 0 auto;height:var(--super-control-h);box-sizing:border-box;background:rgba(255,255,255,.58);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:3px;backdrop-filter:blur(12px)}
 .super-seg button,.super-tool{border:0;border-radius:999px;background:transparent;color:#475569;padding:0 clamp(7px,.65vw,12px);font-size:clamp(11.5px,.72vw,13px);font-weight:650;cursor:pointer;white-space:nowrap}.super-seg button{height:calc(var(--super-control-h) - 8px)}.super-tool{flex:0 0 auto;height:var(--super-control-h);box-sizing:border-box}
 .super-seg button.on{background:#f97316;color:#fff}.super-overlay.live .super-seg button.on{background:#1677ff}
@@ -1276,6 +1278,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;
 #superNodes{position:absolute;inset:0;z-index:2;perspective:900px}
 @keyframes superFlipIn{0%{transform:rotateX(90deg)}55%{transform:rotateX(-14deg)}78%{transform:rotateX(7deg)}100%{transform:rotateX(0)}}
 .super-node.flip-in{animation:superFlipIn .55s cubic-bezier(.3,.7,.4,1);transform-origin:center;backface-visibility:hidden}
+/* v0.8.65 墓碑机制（实时）：节点/策略组断开后卡变灰保留10秒，新卡来提前翻牌替换，到期移除 */
+.super-node.tomb{filter:grayscale(1);opacity:.45!important;pointer-events:none}
+.list-row.tomb{filter:grayscale(1);opacity:.45;pointer-events:none}
 .super-node{position:absolute;z-index:2;border:0;outline:none;background:transparent;padding:0;cursor:pointer;color:#172033;font-family:inherit;box-sizing:border-box;overflow:hidden;transition:opacity .45s,filter .45s,left .45s ease,top .45s ease,width .45s ease,height .45s ease}
 .super-card{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;border:0;border-radius:18px;padding:9px 14px;background:var(--card-bg,var(--dim-color));color:var(--card-color,#fff);box-shadow:none;text-align:center;transition:opacity .45s}
 .super-node.selected .super-card,.super-node.centered .super-card{background:#26313f;border:0;color:#fff;outline:none;box-shadow:none}
@@ -1296,7 +1301,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;
 .super-sub{display:block;min-width:0;max-width:100%;color:inherit;opacity:.88;font-size:11.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .super-bottom{position:absolute;z-index:8;left:18px;right:18px;bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;pointer-events:none}
 .super-bottom>*{pointer-events:auto}
-.super-timebar{display:flex;align-items:center;gap:10px;flex:1 1 420px;background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.34));border:1px solid rgba(255,255,255,.38);border-radius:999px;padding:7px 12px;backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(255,255,255,.28)}
+.super-timebar{display:flex;align-items:center;gap:10px;flex:0 0 auto;background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.34));border:1px solid rgba(255,255,255,.38);border-radius:999px;padding:7px 12px;backdrop-filter:blur(10px);box-shadow:0 10px 34px rgba(255,255,255,.28)}
 .super-timebar input[type=range]{flex:1;accent-color:#f97316}
 .super-time-label{min-width:118px;text-align:center;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .super-info{max-width:520px;background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.32));text-shadow:0 1px 8px rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.36);border-radius:20px;box-shadow:0 10px 34px rgba(255,255,255,.26);padding:11px 14px;backdrop-filter:blur(12px);font-size:13px;line-height:1.55}
@@ -1367,7 +1372,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;
  body[data-global-mode="live"] #mobileNav button[data-mpage="7"],
  body[data-global-mode="history"] #mobileNav button[data-mpage="8"]{display:none!important}
  body[data-mpage="8"] section[data-row="top"],
- body[data-mpage="8"] section[data-row="map"],body[data-mpage="8"] section[data-row="pair1"],
+ body[data-mpage="8"] section[data-row="map"],body[data-mpage="8"] section[data-row="group"],body[data-mpage="8"] section[data-row="node"],
  body[data-mpage="8"] section[data-row="pair2"]{display:none!important}
  body[data-mpage="8"] #providerMobileSection{display:block!important}
  body:not([data-mpage="8"]) #providerMobileSection{display:none!important}
@@ -1586,9 +1591,9 @@ body[data-global-mode="live"] #reportBtn{display:none!important}
 .report-close{height:36px;padding:0 16px;border:1px solid rgba(180,192,205,.55);border-radius:999px;background:#fff;color:#5b6a78;font-size:12.5px;font-weight:650;cursor:pointer}
 .report-top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
 .report-card{border:1px solid #e6ebf1;border-radius:16px;padding:14px 16px;min-width:0;position:relative}
-.report-card .rt{font-size:12.5px;color:#7a8794;font-weight:650;white-space:nowrap}
-.report-card .rb{font-size:26px;font-weight:800;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.report-card .rs{font-size:12px;color:#7a8794;margin-top:5px;line-height:1.55}
+.report-card .rt{font-size:12.5px;color:#7a8794;font-weight:650;white-space:nowrap;height:18px;line-height:18px}
+.report-card .rb{font-size:26px;font-weight:800;margin-top:6px;height:34px;line-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.report-card .rs{font-size:12px;color:#7a8794;margin-top:5px;line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .report-mom{position:absolute;top:14px;right:16px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .report-up{color:#1f9d55}.report-down{color:#e11d48}.report-flat{color:#8a97a5}
 .report-bars-card{margin-top:12px}
@@ -1632,7 +1637,7 @@ body[data-global-mode="live"] #reportBtn{display:none!important}
 .report-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:14px}
 .report-cat-title{font-size:13px;font-weight:650;color:#7a8794;margin:0 2px 8px;white-space:nowrap}
 .report-mini{position:relative;border-radius:18px;padding:26px 10px 14px;margin-bottom:10px;text-align:center;min-height:104px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;overflow:hidden}
-.report-mini .mn{width:100%;text-align:center;font-size:14px;font-weight:700;line-height:1.35;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.report-mini .mn{width:100%;height:38px;text-align:center;font-size:14px;font-weight:700;line-height:1.35;word-break:break-all;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .report-mini .mv{width:100%;text-align:center;font-size:14px;font-weight:700;white-space:nowrap}
 .report-mini .mom-pill{position:absolute;top:7px;right:8px;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.32);white-space:nowrap}
 .report-mini.light .mom-pill{background:rgba(255,255,255,.65)}
@@ -1829,6 +1834,12 @@ body.m-night .rules-tab-btn.on{background:#e8eef5;color:#1c2733;border-color:#e8
 }
 /* v0.8.49 自定义背景（仅网页端）：cover 居中不拉伸，卡片透明度照常；手机端不加载 */
 body.custom-bg{background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed}
+/* v0.8.65 自定义背景时超级导图跟随同一张图，且取消背景动态效果：
+   导图背景换成自定义图（盖过历史橙/实时蓝/选中呼吸渐变），呼吸光晕层停用，
+   背景切换过渡也去掉；选中卡自身呼吸是卡片效果、不属背景，保留。
+   不用自定义时这些规则不生效，导图原样。手机端无自定义且导图不显示，不受影响。 */
+body.custom-bg .super-overlay{background-image:var(--custom-bg-img)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;transition:opacity .45s ease}
+body.custom-bg .super-overlay::before{display:none;animation:none}
 #customBgRow .custom-bg-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #customBgRow button{height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(180,192,205,.55);
  background:transparent;color:#5b6a78;font-size:13px;cursor:pointer;white-space:nowrap}
@@ -1854,6 +1865,31 @@ body.custom-bg{background-size:cover;background-position:center;background-repea
  #customBgRow{display:none!important}
  #bgHistory button[data-b="custom"],#bgRealtime button[data-b="custom"]{display:none!important}
 }
+</style>
+<style>
+/* 环形图卡（网页端）+ 布局设置拖拽/开关 */
+.rank-wide-body{display:grid;grid-template-columns:324px minmax(0,1fr);gap:18px;align-items:start}
+.rank-main{min-width:0}
+.donut-box{background:var(--inner-bg);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:12px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
+.donut-svg{flex:none;width:300px;height:300px}
+.donut-seg{cursor:pointer;transition:opacity .25s,stroke-width .25s}
+.donut-legend{width:100%;max-height:216px;overflow-y:auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.donut-leg{display:flex;align-items:center;gap:8px;height:24px;box-sizing:border-box;flex:none;padding:2px 8px;border-radius:10px;cursor:pointer;font-size:13px;transition:background .15s,opacity .15s}
+.donut-leg:hover,.donut-leg.on{background:rgba(22,119,255,.08)}
+.donut-leg .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.donut-leg .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donut-leg .pc{color:#8a97a5;font-size:12px;white-space:nowrap}
+.donut-leg .vl{white-space:nowrap;font-weight:600}
+.donut-sub{font-size:12px;color:#8a97a5;margin:2px 0 6px 8px;line-height:1.7}
+.donut-center-name{font-size:13px;font-weight:700;fill:#2b3644}
+.donut-center-val{font-size:15px;font-weight:800;fill:#2b3644}
+.donut-center-sub{font-size:11px;fill:#8a97a5}
+.donut-empty{color:#8a97a5;font-size:13px;padding:40px 0;text-align:center;flex:1}
+.list-row.donut-hl{border-color:#93c5fd;background:rgba(248,251,255,.9)}
+.barwrap{display:flex;align-items:center;gap:8px;min-width:0}
+.barwrap .bar{flex:1;min-width:24px}
+.barwrap .pct{color:#8a97a5;font-size:12px;white-space:nowrap;min-width:44px;text-align:right}
+@media(max-width:700px){.donut-box{display:none!important}.rank-wide-body{display:block}body[data-mpage="2"] section[data-row="node"],body[data-mpage="3"] section[data-row="group"]{display:none!important}}
 </style></head><body>
 <div id="pullRefresh">下拉刷新</div><div id="offlineBar">已离线，显示上次数据</div>
 <header><div><h1><img class="brand-icon" src="/favicon.svg" alt=""><span id="pageTitle">Beacon</span><button type="button" id="mobileModeDot" class="hist" title="点击切换历史/实时" aria-label="历史模式，点击切换实时"></button></h1></div>
@@ -1885,12 +1921,13 @@ body.custom-bg{background-size:cover;background-position:center;background-repea
 <div class="map-layout"><div id="mapWrap"></div>
 <div class="region-side"><div class="list-head" style="grid-template-columns:1fr 92px"><span>名称</span><span>总流量</span></div>
 <div class="region-list" id="rows-region"></div></div></div><div class="map-note">地区优先按目标 IP 判断；无 IP 时代理按节点名兜底、直连归中国大陆</div></div></section>
-<section data-row="pair1"><div class="pair-row" id="pair1"></div></section>
+<section data-row="group"><div id="groupWrap"></div></section>
+<section data-row="node"><div id="nodeWrap"></div></section>
 <section data-row="pair2"><div class="pair-row" id="pair2"></div></section>
 <section data-row="provider" id="providerMobileSection"><div class="card provider-mobile-card"><div id="providerMobileList" class="provider-mobile-list"></div></div></section>
 </main>
 <div class="pop-overlay" id="popOverlay"><div class="pop-panel" id="popPanel"></div></div>
-<footer>Beacon · 代理流量历史 · 自动清理 · <a href='https://github.com/chungccc/beacon' target='_blank' rel='noopener'>GitHub</a></footer>
+<footer>Beacon v__BEACON_VERSION__ · 代理流量历史 · 自动清理 · <a href='https://github.com/chungccc/beacon' target='_blank' rel='noopener'>GitHub</a></footer>
 
 <div class="report-overlay" id="reportOverlay" aria-hidden="true"><div class="report-panel">
 <div class="report-head"><h2 id="reportTitle">昨天 · 历史报告</h2>
@@ -1913,7 +1950,7 @@ body.custom-bg{background-size:cover;background-position:center;background-repea
 </div>
 <div class="super-bottom">
  <div class="super-info" id="superInfo"></div>
- <div class="super-timebar" id="superTimebar"><button type="button" class="super-tool" id="superPlay">播放</button><input type="range" id="superFrame" min="-1" max="23" step="1" value="-1"><span class="super-time-label" id="superTimeLabel">全部时段</span></div>
+ <div class="super-timebar" id="superTimebar"><button type="button" class="super-tool" id="superPlay">播放</button></div>
 </div></div>
 <div class="overlay" id="overlay"><div class="panel">
 <div class="side"><h2>设置</h2>
@@ -1973,10 +2010,10 @@ body.custom-bg{background-size:cover;background-position:center;background-repea
 <div class="savebar"><button class="save" onclick="save()">保存</button></div>
 <div id="msg4"></div></div>
 <div id="pane-layout" style="display:none">
-<p class="hint" style="color:#8a97a5;font-size:12px">只调整历史模式的卡片顺序，保存后生效。实时模式顺序不变。</p>
+<div class="layout-tabs btnrow" id="layoutTabs"><button type="button" data-ltab="history" class="on">历史模式</button><button type="button" data-ltab="live">实时模式</button></div>
+<p class="hint" style="color:#8a97a5;font-size:12px">拖拽名称调整卡片顺序，开关控制显示，保存后生效。只影响网页端。</p>
 <div id="layoutRows"></div>
-<div class="layout-item"><span>策略组 / 节点</span><span class="layout-actions"><button id="swapPair1" type="button">左右交换</button></span></div>
-<div class="layout-item"><span>主域名 / 设备</span><span class="layout-actions"><button id="swapPair2" type="button">左右交换</button></span></div>
+<div class="layout-item"><span class="row-name">主域名 / 设备</span><span class="layout-actions"><button id="swapPair2" type="button">左右交换</button></span></div>
 <div class="savebar"><button class="save" onclick="save()">保存</button></div><div id="msg5"></div></div>
 <div id="pane-help" class="help" style="display:none"><div class="help-zh">
 <h3>快速上手</h3><ul>
@@ -2126,7 +2163,7 @@ let _oldRoute=store.get("globalRoute",store.get("filter","all")),
  nodeRankView=store.get("nodeRankView","node")==="provider"?"provider":"node", // 历史节点卡：节点/供应商排行切换，记住选择
  ovTotal=0,ovConn=0,ovDb=0,ovRet=30,regionKwDefault="",bgMode="default",cardOpacity=92,lookDirty=false,
  delayThresholds={green:150,yellow:400},delayTest={mode:"core",url:"https://www.gstatic.com/generate_204",timeout:2000,independent:true,group_urls:{}},
- layout={rows:["top","map","pair1","pair2"],pairs:{pair1:["group","node"],pair2:["domain","device"]}};
+ layout=null;
 const isMobile=()=>window.matchMedia("(max-width:700px)").matches;
 /* RULE/GLOBAL/DIRECT：桌面保留趋势/速率卡原位置，手机才移入 DNS 模式卡右侧；同一控件搬移不重复 */
 function placeProxyModePicker(){
@@ -2441,34 +2478,85 @@ const fmtDb=n=>{const u=["B","KB","MB","GB","TB"];let i=0;n=+n||0;while(n>=1024&
 function ovMeta(){if(globalMode==="live")return;setHtml("ovMeta",`<span class="meta-line">数据库:${fmtDb(ovDb)}</span><span class="meta-line">保存周期:${ovRet}天</span>`)}
 
 /* 两排排行卡：策略组+节点 / 主域名+设备，各自搜索 */
-function rankCard(dim){return `<div class="card rank-card" data-card="${dim}">
+function rankCard(dim){const wide=dim==="group"||dim==="node";
+ const metric=wide?`<span class="btnrow donut-metric"><button type="button" data-dm="total">总流量</button><button type="button" data-dm="down">下载</button><button type="button" data-dm="up">上传</button></span>`:"";
+ const body=`<div class="list-head"><span>名称</span><span class="lh-down">下载</span><span class="lh-up">上传</span><span class="lh-total">总流量</span><span class="lh-pct">占比</span></div>
+ <div class="rank-scroll" id="rows-${dim}"></div>${dim==="group"?'<div id="mobileAllGroups"></div>':""}`;
+ return `<div class="card rank-card" data-card="${dim}">
  <div class="card-head"><span class="card-title-wrap"><span class="card-title">${dimLabel[dim]}</span><span class="badge hist mode-badge" data-modebadge="${dim}">历史</span></span>
- <span class="rank-head-actions"><span data-modeseg="${dim}"></span><span data-routeseg="${dim}"></span><span data-timepicker="${dim}"></span><button type="button" class="clear-btn" data-micon="↻" title="清空" data-clear="${dim}" style="display:none">清空</button>
+ <span class="rank-head-actions"><span data-modeseg="${dim}"></span><span data-routeseg="${dim}"></span><span data-timepicker="${dim}"></span>${metric}<button type="button" class="clear-btn" data-micon="↻" title="清空" data-clear="${dim}" style="display:none">清空</button>
  <input type="search" class="rank-search" data-dim="${dim}" placeholder="搜索">${dim==="group"?'<button type="button" class="all-groups-btn" data-allgroups style="display:none" title="全部策略组" aria-label="全部策略组"><span class="nine-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>':""}</span></div>
- <div class="list-head"><span>名称</span><span class="lh-down">下载</span><span class="lh-up">上传</span><span class="lh-total">总流量</span><span class="lh-pct">占比</span></div>
- <div class="rank-scroll" id="rows-${dim}"></div>${dim==="group"?'<div id="mobileAllGroups"></div>':""}</div>`}
+ ${wide?`<div class="rank-wide-body"><div class="donut-box" id="donut-${dim}"></div><div class="rank-main">${body}</div></div>`:body}</div>`}
+const rowNames={top:"概览 + 趋势",group:"策略组",node:"节点",map:"地区地图",pair2:"主域名 + 设备"};
+const LAYOUT_DEFAULT_ROWS=["top","group","node","map","pair2"];
+function defaultLayoutSide(){return {rows:[...LAYOUT_DEFAULT_ROWS],
+ pairs:{pair2:["domain","device"]},hidden:{}}}
+function normalizeLayoutSide(side){
+ const d=defaultLayoutSide();if(!side||typeof side!=="object")return d;
+ const rows=[]; /* 迁移：donut 行丢弃，pair1 在原位拆成 group,node */
+ (side.rows||[]).forEach(r=>{
+  if(r==="pair1"){["group","node"].forEach(x=>{if(!rows.includes(x))rows.push(x)})}
+  else if(rowNames[r]&&!rows.includes(r))rows.push(r)});
+ LAYOUT_DEFAULT_ROWS.forEach((r,i)=>{if(!rows.includes(r))rows.splice(Math.min(i,rows.length),0,r)});
+ const pair=(v,def)=>Array.isArray(v)&&v.length===2&&def.every(x=>v.includes(x))?[...v]:[...def];
+ const hidden={};const hin=(side.hidden&&typeof side.hidden==="object")?side.hidden:{};
+ Object.keys(hin).forEach(k=>{if(!hin[k])return;
+  if(k==="pair1"){hidden.group=true;hidden.node=true}
+  else if(rowNames[k])hidden[k]=true});
+ return {rows,pairs:{pair2:pair(side.pairs&&side.pairs.pair2,d.pairs.pair2)},hidden}}
+/* 旧设置 {rows,pairs} 视为历史模式，实时复制一份；新设置 {history,live} 分开存 */
+function normalizeLayout(raw){
+ if(raw&&(raw.history||raw.live))
+  return {history:normalizeLayoutSide(raw.history),live:normalizeLayoutSide(raw.live||raw.history)};
+ const hist=normalizeLayoutSide(raw);
+ return {history:hist,live:JSON.parse(JSON.stringify(hist))}}
+layout=normalizeLayout(null);
+const curLayout=()=>layout[globalMode==="live"?"live":"history"];
+const rowHidden=r=>!!(curLayout().hidden||{})[r];
+let layoutTab="history";
 function buildPairs(){
- $("pair1").innerHTML=layout.pairs.pair1.map(rankCard).join("");
- $("pair2").innerHTML=layout.pairs.pair2.map(rankCard).join("");
+ const pairs=curLayout().pairs;
+ $("groupWrap").innerHTML=rankCard("group");
+ $("nodeWrap").innerHTML=rankCard("node");
+ $("pair2").innerHTML=pairs.pair2.map(rankCard).join("");
  document.querySelectorAll(".rank-search").forEach(inp=>inp.oninput=()=>renderRows(inp.dataset.dim));
- mountTimePickers($("pair1"));mountTimePickers($("pair2"));mountRouteSegs($("pair1"));mountRouteSegs($("pair2"));mountModeSegs($("pair1"));mountModeSegs($("pair2"));
+ mountTimePickers($("sections"));mountRouteSegs($("sections"));mountModeSegs($("sections"));if(typeof bindDonutMetric==="function")bindDonutMetric();
  dims.forEach(([d])=>renderRows(d));
  if(typeof syncMobileAllGroups==="function")syncMobileAllGroups(false)}
 function applyLayout(){
- const main=$("sections");
- layout.rows=(layout.rows||[]).filter(r=>rowNames[r]);
- layout.rows.forEach(r=>{const el=main.querySelector(`section[data-row="${r}"]`);if(el)main.appendChild(el)});
- buildPairs();renderLayoutSettings()}
-const rowNames={top:"概览 + 趋势",map:"地区地图",pair1:"策略组 + 节点",pair2:"主域名 + 设备"};
+ layout=normalizeLayout(layout);
+ const main=$("sections"),side=curLayout();
+ side.rows.forEach(r=>{const el=main.querySelector(`section[data-row="${r}"]`);
+  if(el){main.appendChild(el);el.style.display=(!isMobile()&&side.hidden[r])?"none":""}});
+ const prov=main.querySelector('section[data-row="provider"]');if(prov)main.appendChild(prov);
+ buildPairs();renderLayoutSettings();
+ if(typeof renderDonut==="function")renderDonut()}
 function renderLayoutSettings(){const w=$("layoutRows");if(!w)return;
- w.innerHTML=layout.rows.map((r,i)=>`<div class="layout-item"><span>${rowNames[r]}</span>
- <span class="layout-actions"><button type="button" data-move="${i}:-1" ${i===0?"disabled":""}>上移</button>
- <button type="button" data-move="${i}:1" ${i===layout.rows.length-1?"disabled":""}>下移</button></span></div>`).join("");
- w.querySelectorAll("[data-move]").forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.move.split(":").map(Number);
-  const j=i+d;if(j<0||j>=layout.rows.length)return;
-  [layout.rows[i],layout.rows[j]]=[layout.rows[j],layout.rows[i]];markDirty("layout");applyLayout()})}
-$("swapPair1").onclick=()=>{layout.pairs.pair1.reverse();markDirty("layout");applyLayout()};
-$("swapPair2").onclick=()=>{layout.pairs.pair2.reverse();markDirty("layout");applyLayout()};
+ document.querySelectorAll("#layoutTabs button").forEach(b=>
+  b.className=b.dataset.ltab===layoutTab?"on":"");
+ const side=layout[layoutTab];
+ w.innerHTML=side.rows.map(r=>`<div class="layout-item" draggable="true" data-lrow="${r}">
+ <span class="drag-handle">⠿</span><span class="row-name">${rowNames[r]}</span>
+ <button type="button" class="switch${side.hidden[r]?"":" on"}" data-lshow="${r}" aria-label="显示"></button></div>`).join("");
+ w.querySelectorAll("[data-lshow]").forEach(b=>b.onclick=()=>{
+  const r=b.dataset.lshow;
+  if(side.hidden[r])delete side.hidden[r];else side.hidden[r]=true;
+  markDirty("layout");applyLayout();if(typeof loadAll==="function")loadAll()});
+ let dragRow=null;
+ w.querySelectorAll(".layout-item").forEach(el=>{
+  el.ondragstart=e=>{dragRow=el.dataset.lrow;el.classList.add("dragging");
+   e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragRow)}catch(_){}};
+  el.ondragend=()=>{dragRow=null;w.querySelectorAll(".layout-item").forEach(x=>x.classList.remove("dragging","drag-over"))};
+  el.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect="move";
+   w.querySelectorAll(".layout-item").forEach(x=>x.classList.toggle("drag-over",x===el&&x.dataset.lrow!==dragRow))};
+  el.ondrop=e=>{e.preventDefault();const target=el.dataset.lrow;
+   if(!dragRow||dragRow===target)return;
+   const rows=side.rows,from=rows.indexOf(dragRow),to=rows.indexOf(target);
+   rows.splice(from,1);rows.splice(to,0,dragRow);
+   markDirty("layout");applyLayout()}})}
+document.querySelectorAll("#layoutTabs button").forEach(b=>b.onclick=()=>{
+ layoutTab=b.dataset.ltab;renderLayoutSettings()});
+$("swapPair2").onclick=()=>{layout[layoutTab].pairs.pair2.reverse();markDirty("layout");applyLayout()};
 
 
 /* ===== v0.8.8 手机顶层展开：同色卡点开展开链路，再点收起，只开一个 ===== */
@@ -2751,9 +2839,10 @@ function renderRows(dim){
  if(dim==="node"){const _rc=box.closest(".rank-card");if(_rc)_rc.classList.toggle("prov-view",nodeRankView==="provider"&&cardMode("node")!=="live")} // 供应商排行表头去上传/下载/总流量列
  const _liveDim=dim==="region"?"map":dim;
  if(cardMode(_liveDim)==="live"){
-  const sig=JSON.stringify((rowsByDim[dim]||[]).map(r=>[r.key,Math.round(r.total/1024),Math.round(r.up/1024),Math.round(r.down/1024)]))
+  const sig=JSON.stringify((rowsByDim[dim]||[]).map(r=>[r.key,Math.round(r.total/1024),Math.round(r.up/1024),Math.round(r.down/1024),r._tomb?1:0]))
    +"|"+routeFor(_liveDim)+"|"+(routeFor(_liveDim)==="active"?[...(activeKeys(dim)||[])].sort().join(","):"")
    +"|"+((document.querySelector(`.rank-search[data-dim="${dim}"]`)||{}).value||"")
+   +"|sel:"+(chainState&&chainState.dim===dim?chainState.group:"")
    +"|"+(mobileExpand&&mobileExpand.dim===dim
      ?mobileExpand.key+"|"+JSON.stringify(mobileExpand.chainSel||null)+"|"+(mobileExpand.switchFor||"")+"|"+((liveGroupInfo(mobileExpand.switchFor||"")||{}).now||"")+"|"+
        JSON.stringify(liveConnsFor(dim,mobileExpand.key)
@@ -2770,7 +2859,7 @@ function renderRows(dim){
  if(isMobile()&&mobileExpand&&mobileExpand.dim===dim&&mobileExpand.frozenOrder){
   const ord=mobileExpand.frozenOrder; // 展开冻结排序：已有顺序不变，新组追加，消失组仍移除
   rows=rows.map((r,i)=>[r,ord.indexOf(r.key),i]).sort((a,b)=>(a[1]<0?1e9+a[2]:a[1])-(b[1]<0?1e9+b[2]:b[1])).map(x=>x[0])} // 各栏目展开冻结排序，历史同样
- const max=Math.max(1,...all.map(r=>r.total));
+ const max=Math.max(1,...all.map(r=>r.total)),sumAll=all.reduce((a,r)=>a+(r.total||0),0);
  if(dim==="region"){box.innerHTML=rows.length?rows.map(r=>{
   const seg=(v,c)=>v>0?`<i style="width:${(v/max*100).toFixed(2)}%;background:${c}"></i>`:"";
   const bar=routeFor("map")==="代理"?seg(r.total,"#1677ff")
@@ -2802,11 +2891,11 @@ function renderRows(dim){
   const mOpen=isMobile()&&mobileExpand&&mobileExpand.dim===dim&&mobileExpand.key===r.key;
   const mDim=isMobile()&&mobileExpand&&mobileExpand.dim===dim&&!mOpen;
   const grpDetail=mOpen?mobileRootDetailHtml(dim,r):"";
-  return `<div class="list-row ${isProv?"prov-row":""} ${isMobile()?"m-top":""} ${mOpen?"open":""} ${mOpen?"m-root-open":""} ${mOpen&&isGrp?"m-group-open":""} ${mDim?"m-dim":""} ${isGrp?"group-row":isNode?"node-row":isDom?"domain-row":""}" aria-expanded="${!!mOpen}" ${isGrp?`data-group="${esc(r.key)}" role="button" tabindex="0" title="点开看代理链"`:isNode?`data-node="${esc(r.key)}" role="button" tabindex="0" title="点开看节点详情"`:isDom?`data-domainrow="${esc(r.key)}" role="button" tabindex="0" title="点开看域名详情"`:isDev?`data-devicerow="${esc(r.key)}" role="button" tabindex="0" title="点开看设备详情"`:''}>
+  return `<div data-rankkey="${esc(r.key)}" class="list-row ${r._tomb?"tomb":""} ${isProv?"prov-row":""} ${isMobile()?"m-top":""} ${mOpen?"open":""} ${mOpen?"m-root-open":""} ${mOpen&&isGrp?"m-group-open":""} ${mDim?"m-dim":""} ${isGrp?"group-row":isNode?"node-row":isDom?"domain-row":isDev?"device-row":""}${chainState&&chainState.dim===dim&&chainState.group===r.key?" open":""}" aria-expanded="${!!mOpen}" ${isGrp?`data-group="${esc(r.key)}" role="button" tabindex="0" title="点开看代理链"`:isNode?`data-node="${esc(r.key)}" role="button" tabindex="0" title="点开看节点详情"`:isDom?`data-domainrow="${esc(r.key)}" role="button" tabindex="0" title="点开看域名详情"`:isDev?`data-devicerow="${esc(r.key)}" role="button" tabindex="0" title="点开看设备详情"`:''}>
   <span class="nm ${dim==="node"?"full":""}" title="${esc(disp(r.key))}">${domIcon}${icon}<span>${esc(disp(r.key))}</span>${isGrp&&mOpen&&cardMode("group")==="live"?groupTypeBadgeHtml(r.key):""}${isNode&&mOpen&&cardMode("node")==="live"?viaBadgeHtml(r.key):""}${isGrp&&!mOpen?mobileNextGroupHtml(r.key):""}${(isGrp||isNode||isDom||isDev)?'<span class="domain-chev">▾</span>':""}</span>${grpDetail}
   ${isProv?`<span class="num prov-nodes" title="所选时段单节点流量达到1MB才计，1MB以下不计">${r.node_count||0}</span><span class="num num-total">${fmt(r.total)}</span>`
    :`<span class="num num-down">${fmt(r.down)}</span><span class="num num-up">${fmt(r.up)}</span><span class="num num-total">${fmt(r.total)}</span>`}
-  <span class="barwrap"><div class="bar">${routeFor(dim)==="代理"?`<i style="width:${(r.total/max*100).toFixed(1)}%"></i>`:routeFor(dim)==="直连"?`<i class="purple" style="width:${(r.total/max*100).toFixed(1)}%"></i>`:`<i style="width:${((r.proxy||0)/max*100).toFixed(1)}%"></i><i class="purple" style="width:${((r.direct||0)/max*100).toFixed(1)}%"></i>`}</div></span></div>`+
+  <span class="barwrap"><span class="pct">${sumAll?(r.total/sumAll*100).toFixed(1)+"%":""}</span><div class="bar">${routeFor(dim)==="代理"?`<i style="width:${(r.total/max*100).toFixed(1)}%"></i>`:routeFor(dim)==="直连"?`<i class="purple" style="width:${(r.total/max*100).toFixed(1)}%"></i>`:`<i style="width:${((r.proxy||0)/max*100).toFixed(1)}%"></i><i class="purple" style="width:${((r.direct||0)/max*100).toFixed(1)}%"></i>`}</div></span></div>`+
   (isMobile()?mobileChainHtml(dim,r):"")}).join("")
  :'<div class="list-row" style="text-align:center;color:#8a97a5;display:block">暂无数据</div>';
  if(dim==="group")box.querySelectorAll(".group-row").forEach(el=>{
@@ -2832,7 +2921,12 @@ function renderRows(dim){
     :cardMode("device")==="live"?openLiveDetail("device",el.dataset.devicerow):openDevicePanel(el.dataset.devicerow);
    el.onclick=go;
    el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}})}
- bindMobileExpand(box,dim)}
+ bindMobileExpand(box,dim);
+ if((dim==="group"||dim==="node")&&window.__donutReady&&!isMobile()){
+  box.querySelectorAll(".list-row[data-rankkey]").forEach(el=>{
+   el.addEventListener("mouseenter",()=>donutRowHover(dim,el.dataset.rankkey));
+   el.addEventListener("mouseleave",()=>donutRowHover(dim,null))});
+  renderDonutSide(dim)}}
 
 
 /* 策略组代理链思维导图面板：默认展开全部，选中分支弱化其他 */
@@ -2845,7 +2939,7 @@ function iconHtml(name){
  return ""}
 async function openChainPanel(group){
  const row=(rowsByDim.group||[]).find(r=>r.key===group)||{total:0};
- chainState={group,rowTotal:row.total,tree:null,traced:0,sel:null,dim:"group"};
+ chainState={group,rowTotal:row.total,tree:null,traced:0,sel:null,dim:"group"};rowsSig.group="";renderRows("group");
  $("chainOverlay").classList.add("open");
  renderChainPanel();
  try{
@@ -2857,7 +2951,7 @@ async function openChainPanel(group){
  renderChainPanel()}
 async function openNodePanel(node){
  const row=(rowsByDim.node||[]).find(r=>r.key===node)||{total:0};
- chainState={group:node,rowTotal:row.total,tree:null,traced:0,sel:null,dim:"node"};
+ chainState={group:node,rowTotal:row.total,tree:null,traced:0,sel:null,dim:"node"};rowsSig.node="";renderRows("node");
  $("chainOverlay").classList.add("open");
  renderChainPanel();
  try{
@@ -2868,7 +2962,7 @@ async function openNodePanel(node){
  }catch(e){if(chainState)chainState.tree={key:node,total:0,children:[],domains:[]}}
  renderChainPanel()}
 async function openTreePanel(title,rowTotal,dim,url){
- chainState={group:title,rowTotal,tree:null,traced:0,sel:null,dim};
+ chainState={group:title,rowTotal,tree:null,traced:0,sel:null,dim};if(dim!=="map"&&dim!=="trend"){rowsSig[dim]="";renderRows(dim)}
  $("chainOverlay").classList.add("open");
  renderChainPanel();
  try{
@@ -2897,7 +2991,7 @@ function openTimePanel(ts,spanHours,total){
   :`${d.getMonth()+1}/${d.getDate()} ${hh(d)}–${hh(e)}`;
  openTreePanel(label,total,"trend",
   `/api/time-tree?start=${ts}&end=${ts+spanHours*3600}&route=${encodeURIComponent(routeQuery("trend"))}&label=${encodeURIComponent(label)}`)}
-function closeChainPanel(){chainState=null;$("chainOverlay").classList.remove("open")}
+function closeChainPanel(){const _d=chainState&&chainState.dim;chainState=null;$("chainOverlay").classList.remove("open");if(_d&&_d!=="region"){rowsSig[_d]="";renderRows(_d)}}
 $("chainOverlay").addEventListener("click",e=>{if(e.target.id==="chainOverlay")closeChainPanel()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeChainPanel()});
 function flattenTree(node,path,depth,out){
@@ -3266,11 +3360,12 @@ async function loadRank(dim){
  rowsByDim[dim]=d.rows;if(dim==="group")icons=d.icons||icons;
  renderRows(dim)}
 async function loadAll(){
- const jobs=[];
- if(globalMode!=="live"){jobs.push(loadOverview())}
- if(cardMode("trend")!=="live"){jobs.push(loadTrendHeat());jobs.push(loadTrendHot())}
- if(cardMode("map")!=="live")jobs.push(loadMap());
- ["group","node","domain","device"].forEach(d=>{if(cardMode(d)!=="live")jobs.push(loadRank(d))});
+ const jobs=[],hid=r=>!isMobile()&&rowHidden(r);
+ if(globalMode!=="live"&&!hid("top")){jobs.push(loadOverview())}
+ if(cardMode("trend")!=="live"&&!hid("top")){jobs.push(loadTrendHeat());jobs.push(loadTrendHot())}
+ if(cardMode("map")!=="live"&&!hid("map"))jobs.push(loadMap());
+ const dimRow={group:"group",node:"node",domain:"pair2",device:"pair2"};
+ ["group","node","domain","device"].forEach(d=>{if(cardMode(d)!=="live"&&!hid(dimRow[d]))jobs.push(loadRank(d))});
  await Promise.all(jobs);renderLiveAll()}
 function drawHeat(){
  const val=p=>routeFor("trend")==="代理"?p["代理"]:routeFor("trend")==="直连"?p["直连"]:p["代理"]+p["直连"];
@@ -3449,7 +3544,7 @@ function setGlobalMode(m,fromDefault=false){
  globalMode=m;TIME_KEYS.forEach(k=>cardModes[k]=m);saveModes();closePickers();mobileExpand=null;
  if(m==="live"&&typeof resetMobileLiveGroupPage==="function"&&typeof mobilePage!=="undefined"&&mobilePage==="2")
   resetMobileLiveGroupPage();
- refreshModeSegs();ensureLivePoll();
+ refreshModeSegs();ensureLivePoll();if(!isMobile())applyLayout();
  if(isMobile()&&typeof mobilePage!=="undefined"&&!mobilePages().includes(mobilePage))setMobilePage("1",false);
  if(m==="live"||needsLive())pollLive(true);
  if(m!=="live")loadAll();
@@ -3517,6 +3612,26 @@ function accumulateLive(d){
   proxyDown:r.proxy_down||0,proxyUp:r.proxy_up||0,
   directDown:r.direct_down||0,directUp:r.direct_up||0});
  if(rateHist.length>120)rateHist.shift()}
+/* v0.8.65 墓碑机制（实时排行）：策略组/节点在「活动」里断开后变灰保留10秒；
+   新活动项出现时提前移除最旧墓碑（翻牌替换），到期移除。历史模式不走这里。 */
+const TOMB_MS=10000;
+const tombRank={group:{prev:new Map(),tombs:new Map()},node:{prev:new Map(),tombs:new Map()}};
+function tombRankApply(dim,rows){
+ const st=tombRank[dim];if(!st)return rows;
+ const now=Date.now(),cur=new Map(rows.map(r=>[r.key,r]));
+ // 重新出现的清墓碑；新出现的按个数提前顶掉最旧墓碑
+ let added=0;
+ // v0.8.67 墓碑恢复不算新增：恢复的卡不挤掉别人的墓碑，只有真新项才顶最旧
+ cur.forEach((r,k)=>{const wasTomb=st.tombs.delete(k);
+  if(!st.prev.has(k)&&!wasTomb)added++});
+ // 刚消失的进墓碑（保留消失前最后一行数据）
+ st.prev.forEach((r,k)=>{if(!cur.has(k)&&!st.tombs.has(k))st.tombs.set(k,{row:r,since:now})});
+ const oldest=[...st.tombs.entries()].sort((a,b)=>a[1].since-b[1].since);
+ oldest.slice(0,added).forEach(([k])=>st.tombs.delete(k));
+ // 到期移除
+ st.tombs.forEach((t,k)=>{if(now-t.since>=TOMB_MS)st.tombs.delete(k)});
+ st.prev=cur;
+ return rows.concat([...st.tombs.values()].map(t=>({...t.row,_tomb:true})))}
 function liveRows(dim){
  const routeKey=dim==="region"?"map":dim,route=routeFor(routeKey);
  let rows=Object.entries(liveCum).filter(([k])=>k.startsWith(dim+"|")).map(([,v])=>({...v}));
@@ -3528,7 +3643,11 @@ function liveRows(dim){
     rows.push({key,up:0,down:0,total:0,proxy:c.route==="代理"?0:0,direct:0})}})}
  if(route==="代理")rows=rows.filter(r=>r.proxy>0||liveData&&liveData.connections.some(c=>(dim==="region"?c.region:c[dim])===r.key&&c.route==="代理"));
  if(route==="直连")rows=rows.filter(r=>r.direct>0||liveData&&liveData.connections.some(c=>(dim==="region"?c.region:c[dim])===r.key&&c.route==="直连"));
- if(route==="active")rows=activeFilteredRows(dim,rows);
+ if(route==="active"){rows=activeFilteredRows(dim,rows);
+  if(dim==="group"||dim==="node")rows=tombRankApply(dim,rows)}
+ else if(tombRank[dim]){ // v0.8.67 切筛选不清墓碑：只按时间过期，切回活动保留窗口继续
+  const now=Date.now();
+  tombRank[dim].tombs.forEach((t,k)=>{if(now-t.since>=TOMB_MS)tombRank[dim].tombs.delete(k)})}
  if(dim==="group"&&isMobile()&&route!=="active"){
   // 非活动排行只留有流量的；活动与桌面统一：当前有连接就显示，哪怕累计为0。
   // 地区同款活动按钮走 map 路由（RANK_ROUTE_KEYS 含 map），五卡一致。
@@ -3579,6 +3698,7 @@ function renderLiveAll(){
  if(cardMode("map")==="live"){rowsByDim.region=liveRows("region");renderRows("region");drawMap(rowsByDim.region)}
  ["group","node","domain","device"].forEach(dim=>{
   if(cardMode(dim)==="live"){rowsByDim[dim]=liveRows(dim);renderRows(dim)}});
+ if(typeof renderDonut==="function")renderDonut();
  if(chainState&&chainState.live)renderLiveChain();
  if(typeof renderMobileAllGroups==="function")renderMobileAllGroups();
  if(isMobile()&&globalMode==="live"&&typeof mobilePage!=="undefined"&&mobilePage==="8")renderMobileProviders()}
@@ -4085,7 +4205,7 @@ $("logBtn").onclick=()=>renderLogPop();
 /* 实时导图：组二级、节点三级，导线连接，切换在对应级 */
 function openLiveChain(group){openLiveDetail("group",group)}
 function openLiveDetail(dim,key,rule){
- chainState={group:key,dim,rule:rule||"",live:true,sel:null,selDomain:null,rowTotal:0,tree:null,traced:0,switchOpen:""};
+ chainState={group:key,dim,rule:rule||"",live:true,sel:null,selDomain:null,rowTotal:0,tree:null,traced:0,switchOpen:""};if(["group","node","domain","device"].includes(dim)){rowsSig[dim]="";renderRows(dim)}
  $("chainOverlay").classList.add("open");
  if(!liveFull)pollLive(true).then(()=>renderLiveChain());else renderLiveChain()}
 function liveGroupInfo(name){
@@ -4868,11 +4988,14 @@ function applyLook(){
  const wantCustom=!isMobile()&&((globalMode==="history"&&bgHistory==="custom")||(globalMode==="live"&&bgRealtime==="custom"));
  if(wantCustom&&customBg.exists){
   document.body.classList.add("custom-bg");
+  /* 同一张图经变量给超级导图跟随（见 body.custom-bg .super-overlay） */
+  document.body.style.setProperty("--custom-bg-img","url(/api/custom-bg?v="+(customBg.version||0)+")");
   document.body.style.backgroundImage="url(/api/custom-bg?v="+(customBg.version||0)+")";
   document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";
   document.body.style.backgroundRepeat="no-repeat";document.body.style.backgroundAttachment="fixed";
  }else{
   document.body.classList.remove("custom-bg");document.body.style.backgroundImage="";
+  document.body.style.removeProperty("--custom-bg-img");
   document.body.style.backgroundSize="";document.body.style.backgroundPosition="";
   document.body.style.backgroundRepeat="";document.body.style.backgroundAttachment=""}
  renderCustomBgRow();
@@ -5009,7 +5132,7 @@ async function status(){
  else renderCustomBgRow();
  if(!delayThresholdSavePromise)adoptDelayThresholds(s.delay_thresholds);
  adoptNodeDisplay(s.node_display);adoptMobileDefaultMode(s.mobile_default_mode);adoptDelayTest(s.delay_test);adoptGroupCategoryTab(s.group_category_tab);
- if(s.layout&&!$("overlay").classList.contains("open")&&JSON.stringify(s.layout)!==JSON.stringify(layout)){layout=s.layout;applyLayout()}
+ if(s.layout&&!$("overlay").classList.contains("open")){const nl=normalizeLayout(s.layout);if(JSON.stringify(nl)!==JSON.stringify(layout)){layout=nl;applyLayout()}}
  if(s.language&&s.language!==lang&&!langDirty)applyLanguage(s.language,false);
  schedule()}finally{statusBusy=false}}
 function schedule(){clearInterval(timer);
@@ -5289,6 +5412,7 @@ function superLayout(nodes){
   cols=Math.max(1,Math.ceil(Math.sqrt(W*count/(H*2.6))));
   rows=Math.ceil(count/cols)}
  const capacity=cols*rows,cellW=W/cols,cellH=H/rows;
+ superState.worldW=W;superState.worldH=H;superState.cols=cols;superState.rows=rows;
  // 卡片尺寸始终不变；选中后只把选中与关联卡的中心向外拉开，间隔加大、不缩小卡片。
  const gapX=10,gapY=10,cardW=Math.max(1,cellW-gapX),cardH=Math.max(1,cellH-gapY);
  // 维度居中（历史/实时通用）：选中维度主卡集中画面中心且不重复，空白用其他维度卡填充。
@@ -5345,6 +5469,9 @@ function superLayout(nodes){
   let cx=(col+.5)*cellW,cy=(row+.5)*cellH;
   if(selectedNode&&primary&&(node.id===selectedNode.id||directIds.has(node.id))){
    cx=W/2+(cx-W/2)*spreadX;cy=H/2+(cy-H/2)*spreadY}
+  // v0.8.66 卡片永不越界被切：中心钳制在画面内（拉开/旧位置都一样）
+  cx=Math.max(cardW/2+2,Math.min(W-cardW/2-2,cx));
+  cy=Math.max(cardH/2+2,Math.min(H-cardH/2-2,cy));
   const cell={node,repeat:!primary,x:cx,y:cy,
    left:cx-cardW/2,top:cy-cardH/2,width:cardW,height:cardH};
   superState.cells.push(cell);
@@ -5393,6 +5520,8 @@ function superAdjacency(){
  const adj={};
  superState.data.edges.forEach(e=>{(adj[e.a]||(adj[e.a]=[])).push(e.b);(adj[e.b]||(adj[e.b]=[])).push(e.a)});
  (adj[superState.selected]||[]).forEach(id=>direct[id]=true);
+ // v0.8.67 选中卡墓碑期间保留消失前的直接关联，不整片隐藏
+ if(superState.selected)(superState.selectedTombDirect||[]).forEach(id=>direct[id]=true);
  return{direct,second}}
 function superIconHtml(node){
  // 只显示策略组/二级策略原图标；其他维度及无图标组不自加图标、不留占位。
@@ -5407,8 +5536,13 @@ function superCardStyle(node,selected,centered){
 
 function superFillNodeEl(el,cell){
  const n=cell.node,meta=SUPER_TYPES[n.type]||SUPER_TYPES.group;
- el.className="super-node"+(cell.repeat?" super-repeat":"");
+ el.className="super-node"+(cell.repeat?" super-repeat":"")+(cell.tomb?" tomb":"");
  el.dataset.superId=n.id;
+ // v0.8.66 旧格子位置越界时钳回画面内，边缘卡不被切、不压出画面
+ const maxL=Math.max(2,(superState.worldW||innerWidth)-cell.width-2);
+ const maxT=Math.max(2,(superState.worldH||innerHeight)-cell.height-2);
+ cell.left=Math.max(2,Math.min(maxL,cell.left));
+ cell.top=Math.max(2,Math.min(maxT,cell.top));
  el.style.left=cell.left+"px";el.style.top=cell.top+"px";
  el.style.width=cell.width+"px";el.style.height=cell.height+"px";
  el.style.display="";
@@ -5446,12 +5580,60 @@ function superCreateEdgeEl(e){
 // 其他卡只更新数值；只有空位不够时才整图重排。历史/实时都不闪。
 function superLiveSync(next){
  const nextById=Object.fromEntries(next.nodes.map(n=>[n.id,n]));
+ const truncatedIds=new Set(next.truncated||[]);
+ // v0.8.67 墓碑到期/被占时一并清重复填充登记，防残影
+ const clearRepeat=cell=>{if(!cell)return;
+  superState.repeatEls=superState.repeatEls.filter(r=>r.el!==cell.el);cell.repeat=false};
+ // v0.8.66 中心聚拢：格子按到画面中心的距离排序；可见卡应落在最靠中心的格子里。
+ // 新卡只能占边缘/底部格子、或已有可见卡散在外圈而中心有空位/墓碑/填充位时，
+ // 返回 false 整图平滑重排（glide 滑动），不再把卡塞进边缘格子造成叠加与不聚拢。
+ const W=superState.worldW||innerWidth,H=superState.worldH||innerHeight;
+ const cellDist=c=>Math.pow((c.x-W/2)/Math.max(1,W),2)+Math.pow((c.y-H/2)/Math.max(1,H),2);
+ const byCenter=(a,b)=>cellDist(a)-cellDist(b);
+ const directIds=new Set();
+ if(superState.selected){(next.edges||[]).forEach(e=>{
+  if(e.a===superState.selected)directIds.add(e.b);
+  if(e.b===superState.selected)directIds.add(e.a)});
+  (superState.selectedTombDirect||[]).forEach(id=>directIds.add(id))}
+ const visibleCount=superState.selected
+  ?1+[...directIds].filter(id=>nextById[id]).length:next.nodes.length;
+ const sortedCells=superState.cells.slice().sort(byCenter);
+ const compactDist=sortedCells.length
+  ?cellDist(sortedCells[Math.min(sortedCells.length-1,visibleCount+3)]):Infinity;
+ const strayVisible=!!superState.selected&&superState.cells.some(c=>c.node&&!c.repeat&&!c.free&&!c.tomb
+  &&nextById[c.node.id]
+  &&(c.node.id===superState.selected||directIds.has(c.node.id))
+  &&cellDist(c)>compactDist);
+ const centerHole=superState.cells.some(c=>(c.free||c.tomb||c.repeat)&&cellDist(c)<=compactDist);
+ if(strayVisible&&centerHole)return false;
  // 消失的卡：留空位隐藏，不挪其他卡
  Object.keys(superState.nodeEls).forEach(id=>{
-  if(nextById[id])return;
   const cell=superState.positions[id];
+  if(nextById[id]){ // 墓碑期间重新出现：恢复彩色
+   if(cell&&cell.tomb){cell.tomb=false;cell.tombAt=0;if(cell.el)cell.el.classList.remove("tomb")}
+   return}
+  // v0.8.67 跌出TopN截断：还在连接只是排名掉了，直接隐藏不变灰
+  if(truncatedIds.has(id)){
+   if(cell){clearRepeat(cell);cell.tomb=false;cell.tombAt=0;
+    cell.free=true;cell.freeAt=Date.now();cell.prevType=cell.node?cell.node.type:"";cell.node=null;
+    if(cell.el){cell.el.classList.remove("tomb");cell.el.style.display="none"}}
+   delete superState.nodeEls[id];delete superState.positions[id];return}
+  // v0.8.65 墓碑：节点/策略组（含二级）消失先变灰保留10秒，不立刻隐藏
+  if(cell&&cell.node&&["group","subgroup","node"].includes(cell.node.type)){
+   if(!cell.tomb){cell.tomb=true;cell.tombAt=Date.now();
+    if(cell.el)cell.el.classList.add("tomb")}
+   return}
   if(cell){cell.free=true;cell.freeAt=Date.now();cell.prevType=cell.node?cell.node.type:"";cell.node=null;
    if(cell.el)cell.el.style.display="none"}
+  delete superState.nodeEls[id];delete superState.positions[id]});
+ // 墓碑到期移除：转空位并立即走下方重复填充翻牌补上
+ Object.keys(superState.nodeEls).forEach(id=>{
+  const cell=superState.positions[id];
+  if(!cell||!cell.tomb||Date.now()-(cell.tombAt||0)<10000)return;
+  clearRepeat(cell);
+  cell.tomb=false;cell.free=true;cell.freeAt=Date.now()-5000;
+  cell.prevType=cell.node?cell.node.type:"";cell.node=null;
+  if(cell.el){cell.el.classList.remove("tomb");cell.el.style.display="none"}
   delete superState.nodeEls[id];delete superState.positions[id]});
  // 重复填充卡的原卡消失：先隐藏，位置可被新卡占用
  superState.repeatEls=superState.repeatEls.filter(r=>{
@@ -5462,12 +5644,21 @@ function superLiveSync(next){
  // 新卡占空位（优先同维度空位，其次任意空位/重复位）
  const added=next.nodes.filter(n=>!superState.nodeEls[n.id]);
  for(const n of added){
-  let cell=superState.cells.find(c=>c.free&&c.prevType===n.type)
-   ||superState.cells.find(c=>c.free)
-   ||superState.cells.find(c=>c.repeat&&c.el);
+  // v0.8.66 选位按离中心最近优先，不再按格子数组顺序拿边缘/底部格子
+  let cell=superState.cells.filter(c=>c.free&&c.prevType===n.type).sort(byCenter)[0]
+   ||superState.cells.filter(c=>c.free).sort(byCenter)[0]
+   ||superState.cells.filter(c=>c.repeat&&c.el).sort(byCenter)[0]
+   ||superState.cells.filter(c=>c.tomb&&c.el).sort((a,b)=>(a.tombAt||0)-(b.tombAt||0))[0]; // 新卡提前翻牌替换最旧墓碑
   if(!cell)return false; // 空位不够，整图重排
-  if(cell.repeat&&!cell.free){ // 占用重复填充位
-   superState.repeatEls=superState.repeatEls.filter(r=>r.el!==cell.el)}
+  // 选中态新卡若只能落到外圈（边缘/底部）格子，整图重排让它进中心圈，不与拉开的邻卡叠加
+  if(superState.selected&&(n.id===superState.selected||directIds.has(n.id))
+   &&cellDist(cell)>compactDist)return false;
+  if(cell.repeat&&!cell.free)clearRepeat(cell); // 占用重复填充位
+  if(cell.tomb){ // 占用墓碑位：清掉旧卡登记与重复填充登记
+   clearRepeat(cell);
+   const oldId=cell.node&&cell.node.id;
+   if(oldId){delete superState.nodeEls[oldId];delete superState.positions[oldId]}
+   cell.tomb=false;cell.tombAt=0}
   cell.node=n;cell.repeat=false;cell.free=false;
   superState.positions[n.id]=cell;
   superFillNodeEl(cell.el,cell);
@@ -5479,7 +5670,9 @@ function superLiveSync(next){
  next.nodes.forEach(n=>{if(superState.nodeEls[n.id])superState.nodeEls[n.id].node=n});
  // 空位超过5秒用现有卡重复填充翻牌补上，不等60秒重排；新卡来时占填充位
  let fillIdx=0;
- superState.cells.filter(c=>c.free&&c.el&&Date.now()-(c.freeAt||0)>=5000).forEach(cell=>{
+ // v0.8.66 选中态重复填充卡本就隐藏，不再往边缘/底部空位塞填充卡；未选中时先填靠中心的空位
+ if(!superState.selected)
+ superState.cells.filter(c=>c.free&&c.el&&Date.now()-(c.freeAt||0)>=5000).sort(byCenter).forEach(cell=>{
   const pool=next.nodes.filter(n=>n.type===cell.prevType);
   const others=next.nodes.filter(n=>n.type!==superState.centerDim);
   const list=pool.length?pool:others.length?others:next.nodes;
@@ -5616,7 +5809,7 @@ function superUpdateGraph(){
   el.classList.toggle("related",!!direct[node.id]);
   // 选中后隐藏无关联卡片；重复填充卡也隐藏，只留选中与直接关联主卡。
   el.classList.toggle("hidden",!!sel&&(!related||repeat));
-  el.style.opacity="1";
+  el.style.opacity=el.classList.contains("tomb")?".45":"1";
   const card=el.querySelector(".super-card");
   const style=superCardStyle(node,node.id===sel,centered);
   const paintKey=style.background+"|"+style.color+"|"+style.border;
@@ -5670,13 +5863,13 @@ function superSelect(id){
  if(superState.selected===id){superClearSelection();return}
  const node=((superState.data||{}).nodes||[]).find(n=>n.id===id);
  if(!node)return;
- superState.selected=id;
+ superState.selected=id;superState.selectedTombDirect=null;
  // 图例自动切到选中卡的维度；链路上点其他维度卡也随之居中切换。
  if(SUPER_TYPES[node.type])superState.centerDim=node.type;
  superRenderGraph()}
 function superClearSelection(){
  if(!superState.selected)return;
- superState.selected="";
+ superState.selected="";superState.selectedTombDirect=null;
  // 点空白/重置/再点选中卡取消后，恢复当前维度居中布局。
  if(superState.data)superRenderGraph();else superUpdateGraph()}
 function superChromeTimer(){
@@ -5727,8 +5920,7 @@ async function superLoadHistory(){
  superSetLiveNote(null);
  const cached=(superState.histCache||{})[superState.range];
  if(cached){ // 有缓存立即显示，不等网络；后台刷新下次用
-  superState.data=cached.data;superState.order=[];superState.frame=-1;$("superFrame").value=-1;
-  $("superFrame").max=Math.max(0,(cached.data.frames||[]).length-1);
+  superState.data=cached.data;superState.order=[];superState.frame=-1;
   if(superState.selected&&!cached.data.nodes.some(n=>n.id===superState.selected))superState.selected="";
   superRenderGraph();superUpdateTimeLabel();$("superNote").textContent="";
   if(Date.now()-cached.at<300000)return}
@@ -5739,19 +5931,13 @@ async function superLoadHistory(){
   (superState.histCache=superState.histCache||{})[superState.range]={data:d,at:Date.now()};
   if(d.icons)icons={...icons,...d.icons};
   if(superState.mode!=="history")return;
-  superState.data=d;superState.order=[];superState.frame=-1;$("superFrame").value=-1;
-  $("superFrame").max=Math.max(0,(d.frames||[]).length-1);
+  superState.data=d;superState.order=[];superState.frame=-1;
   if(superState.selected&&!d.nodes.some(n=>n.id===superState.selected))superState.selected="";
   superRenderGraph();superUpdateTimeLabel();
   $("superNote").textContent="";
  }catch(e){$("superNote").textContent="加载失败："+e.message}
  finally{superState.loading=false}}
-function superUpdateTimeLabel(){
- const d=superState.data,label=$("superTimeLabel");
- if(!d||superState.frame<0){label.textContent="全部时段";return}
- const f=(d.frames||[])[superState.frame];if(!f){label.textContent="全部时段";return}
- const dt=new Date(f.ts*1000),p=n=>String(n).padStart(2,"0");
- label.textContent=`${p(dt.getMonth()+1)}-${p(dt.getDate())} ${p(dt.getHours())}:00`}
+function superUpdateTimeLabel(){} /* 进度条已取消，只保留播放按钮 */
 function superStopPlay(){
  superState.playing=false;clearInterval(superState.playTimer);
  const b=$("superPlay");if(b)b.textContent="播放"}
@@ -5762,8 +5948,8 @@ function superTogglePlay(){
  if(superState.frame<0)superState.frame=0;
  superState.playTimer=setInterval(()=>{
   superState.frame=(superState.frame+1)%d.frames.length;
-  $("superFrame").value=superState.frame;superUpdateTimeLabel();superUpdateGraph()},750);
- $("superFrame").value=superState.frame;superUpdateTimeLabel();superUpdateGraph()}
+  superUpdateGraph()},750);
+ superUpdateGraph()}
 function superBuildLive(connections){
  const now=Date.now(),dt=superState.livePrevTs?Math.max(.2,(now-superState.livePrevTs)/1000):1;
  const nodes={},edges={},seenConn=new Set();let totalRate=0,totalTraffic=0;
@@ -5814,9 +6000,11 @@ function superBuildLive(connections){
  nodeRows=Object.values(byType).flatMap(arr=>
   arr.sort((a,b)=>b.total-a.total).slice(0,caps[arr[0].type]||20));
  const kept=new Set(nodeRows.map(n=>n.id));
+ // v0.8.67 跌出TopN截断名单：与真断开区分，截断直接隐藏不变灰
+ const truncated=Object.keys(nodes).filter(id=>!kept.has(id));
  edgeRows=edgeRows.filter(e=>kept.has(e.a)&&kept.has(e.b))
   .sort((a,b)=>(b.rate-a.rate)||(b.total-a.total)).slice(0,340);
- return{nodes:nodeRows,edges:edgeRows,frames:[],meta:{live:true,total_rate:totalRate,total_traffic:totalTraffic}}}
+ return{nodes:nodeRows,edges:edgeRows,truncated,frames:[],meta:{live:true,total_rate:totalRate,total_traffic:totalTraffic}}}
 async function superPollLive(){
  if(!superState.open||superState.mode!=="live")return;
  try{
@@ -5832,8 +6020,20 @@ async function superPollLive(){
   const oldEdges=superState.data?superState.data.edges.map(e=>JSON.stringify([e.a,e.b])).sort().join("|"):"";
   const newEdges=next.edges.map(e=>JSON.stringify([e.a,e.b])).sort().join("|");
   const hadSelected=!!superState.selected;
+  // v0.8.67 选中卡消失先墓碑10秒：到期（或截断/无卡）才取消选中整图重排
+  if(superState.selected&&next.nodes.some(n=>n.id===superState.selected))
+   superState.selectedTombDirect=null;
+  else if(superState.selected){
+   const cell=superState.positions[superState.selected];
+   const truncated=(next.truncated||[]).includes(superState.selected);
+   const tombable=cell&&cell.node&&["group","subgroup","node"].includes(cell.node.type);
+   if(truncated||!tombable||(cell.tomb&&Date.now()-(cell.tombAt||0)>=10000)){
+    superState.selected="";superState.selectedTombDirect=null}
+   else if(!superState.selectedTombDirect&&superState.data)
+    superState.selectedTombDirect=superState.data.edges
+     .filter(e=>e.a===superState.selected||e.b===superState.selected)
+     .map(e=>e.a===superState.selected?e.b:e.a)}
   superState.data=next;
-  if(superState.selected&&!next.nodes.some(n=>n.id===superState.selected))superState.selected="";
   // 位置冻住增量同步，不整图重排、不闪；选中卡消失或空位不够才重排一次
   const holes=superState.cells.some(c=>c.free);
   if(!superState.cells.length||(hadSelected&&!superState.selected)
@@ -5961,8 +6161,6 @@ document.querySelectorAll("[data-super-metric]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-super-metric]").forEach(x=>x.className=x===b?"on":"");
  superUpdateGraph()});
 $("superPlay").onclick=superTogglePlay;
-$("superFrame").oninput=e=>{superStopPlay();superState.frame=+e.target.value;
- superUpdateTimeLabel();superUpdateGraph()};
 $("superReset").onclick=()=>superClearSelection();
 $("superSearch").onkeydown=e=>{
  if(e.key!=="Enter"||!superState.data)return;
@@ -5984,6 +6182,93 @@ document.addEventListener("keydown",e=>{
   resizeTimer=setTimeout(()=>superRenderGraph(),120)})})();
 /* v0.8.11 中英文双语：简洁英文、原有英文词保留、动态内容自动翻译 */
 let lang=store.get("language","zh")==="en"?"en":"zh",langDirty=false;
+/* ===== 环形图卡（网页端）：策略组/节点占比，历史+实时同一张卡 ===== */
+const DONUT_COLORS=["#8b5cf6","#38bdf8","#10b981","#d946ef","#84cc16","#ff6b6b","#0f766e"]; /* 第一名紫色，其余 Smart 光点色 */
+let donutMetric="total",donutHover={group:-1,node:-1},donutOtherOpen={group:false,node:false},
+ donutAnim={group:0,node:0},donutSlicesCache={group:[],node:[]};
+function donutVal(r){return donutMetric==="down"?(r.down||0):donutMetric==="up"?(r.up||0):(r.total||0)}
+function donutRows(dim){
+ let rows=activeFilteredRows(dim,rowsByDim[dim]||[]);
+ if(dim==="node"&&nodeRankView==="provider"&&cardMode("node")!=="live")
+  rows=rows.filter(r=>r.key!=="未匹配供应商"&&r.key!=="供应商列表未获取");
+ return rows}
+function donutSlices(rows){
+ const sorted=[...(rows||[])].filter(r=>donutVal(r)>0).sort((a,b)=>donutVal(b)-donutVal(a));
+ const total=sorted.reduce((a,r)=>a+donutVal(r),0);
+ if(!total)return{total:0,slices:[]};
+ const head=[],rest=[];
+ sorted.forEach((r,i)=>{(i<8&&donutVal(r)/total>=0.01?head:rest).push(r)});
+ const slices=head.map((r,i)=>({key:r.key,val:donutVal(r),color:DONUT_COLORS[i%DONUT_COLORS.length]}));
+ if(rest.length)slices.push({key:"其他",val:rest.reduce((a,r)=>a+donutVal(r),0),
+  color:"#cbd5e1",other:rest});
+ return{total,slices}}
+function donutArc(cx,cy,r,a0,a1){
+ const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+ const [x0,y0]=p(a0),[x1,y1]=p(a1),large=(a1-a0)>Math.PI?1:0;
+ if(a1-a0>=Math.PI*2-0.001)return `M ${cx-r} ${cy} a ${r} ${r} 0 1 0 ${2*r} 0 a ${r} ${r} 0 1 0 ${-2*r} 0`;
+ return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`}
+function donutHighlightRow(dim){
+ const hov=donutHover[dim],sl=donutSlicesCache[dim][hov];
+ document.querySelectorAll(`#rows-${dim} .list-row[data-rankkey]`).forEach(el=>{
+  el.classList.toggle("donut-hl",!!sl&&!sl.other&&el.dataset.rankkey===sl.key)})}
+function donutRowHover(dim,key){
+ const idx=key==null?-1:donutSlicesCache[dim].findIndex(sl=>!sl.other&&sl.key===key);
+ if(donutHover[dim]!==idx){donutHover[dim]=idx;renderDonutSide(dim)}}
+function renderDonutSide(dim){
+ const box=$("donut-"+dim);if(!box||isMobile())return;
+ const {total,slices}=donutSlices(donutRows(dim));
+ donutSlicesCache[dim]=slices;
+ const title=dim==="group"?"策略组":"节点";
+ if(!total){box.innerHTML=`<div class="donut-empty">${title} · 暂无数据</div>`;donutHighlightRow(dim);return}
+ const hov=donutHover[dim],prog=donutAnim[dim]||1;
+ let a=-Math.PI/2;const paths=slices.map((sl,i)=>{
+  const sweep=sl.val/total*Math.PI*2*prog,a0=a,a1=a+sweep;a+=sl.val/total*Math.PI*2;
+  const dimmed=hov>=0&&hov!==i;
+  return `<path class="donut-seg" data-dseg="${dim}:${i}" d="${donutArc(84,84,62,a0,Math.max(a0+0.001,a1-0.012))}"
+   fill="none" stroke="${sl.color}" stroke-width="${hov===i?30:24}" opacity="${dimmed?0.25:1}"><title>${esc(sl.key)} ${fmt(sl.val)}</title></path>`}).join("");
+ const cur=(hov>=0&&slices[hov])?slices[hov]:slices[0]; /* 未选中显第一名，不重复总流量 */
+ const center=`<text x="84" y="76" text-anchor="middle" class="donut-center-name">${esc(cur.key.length>10?cur.key.slice(0,10)+"…":cur.key)}</text>
+    <text x="84" y="96" text-anchor="middle" class="donut-center-val">${fmt(cur.val)}</text>
+    <text x="84" y="112" text-anchor="middle" class="donut-center-sub">${(cur.val/total*100).toFixed(1)}%</text>`;
+ const legend=slices.map((sl,i)=>`<div class="donut-leg${hov===i?" on":""}" data-dleg="${dim}:${i}"
+   style="${hov>=0&&hov!==i?"opacity:.45":""}">
+   <span class="dot" style="background:${sl.color}"></span>
+   <span class="nm" title="${esc(sl.key)}">${esc(sl.key)}${sl.other?` (${sl.other.length})`:""}</span>
+   <span class="pc">${(sl.val/total*100).toFixed(1)}%</span>
+   <span class="vl">${fmt(sl.val)}</span></div>
+   ${sl.other&&donutOtherOpen[dim]?`<div class="donut-sub">${sl.other.map(r=>
+     `${esc(r.key)} ${fmt(donutVal(r))}`).join("<br>")}</div>`:""}`).join("");
+ box.innerHTML=`<svg class="donut-svg" viewBox="0 0 168 168">${paths}${center}</svg>
+  <div class="donut-legend">${legend}</div>`;
+ box.querySelectorAll("[data-dseg],[data-dleg]").forEach(el=>{
+  const idx=+(el.dataset.dseg||el.dataset.dleg).split(":")[1];
+  el.onmouseenter=()=>{if(donutHover[dim]!==idx){donutHover[dim]=idx;renderDonutSide(dim)}};
+  el.onmouseleave=()=>{donutHover[dim]=-1;renderDonutSide(dim)};
+  el.onclick=()=>{const sl=slices[idx];if(!sl)return;
+   if(sl.other){donutOtherOpen[dim]=!donutOtherOpen[dim];renderDonutSide(dim);return}
+   if(cardMode(dim)==="live")openLiveDetail(dim,sl.key);
+   else if(dim==="group")openChainPanel(sl.key);
+   else if(nodeRankView==="provider")return; /* 供应商排行点击环不展开节点导图 */
+   else openNodePanel(sl.key)}});
+ donutHighlightRow(dim)}
+function renderDonut(){
+ if(isMobile())return;
+ ["group","node"].forEach(dim=>{
+  if(rowHidden(dim))return;
+  if(!donutAnim[dim]){donutAnim[dim]=0.01;
+   const t0=performance.now();
+   const step=t=>{donutAnim[dim]=Math.min(1,(t-t0)/600);
+    renderDonutSide(dim);if(donutAnim[dim]<1)requestAnimationFrame(step)};
+   requestAnimationFrame(step)}
+  else renderDonutSide(dim)})}
+function bindDonutMetric(){
+ document.querySelectorAll(".donut-metric button").forEach(b=>{
+  b.className=b.dataset.dm===donutMetric?"on":"";
+  b.onclick=()=>{donutMetric=b.dataset.dm;donutAnim={group:0,node:0};
+   document.querySelectorAll(".donut-metric button").forEach(x=>x.className=x.dataset.dm===donutMetric?"on":"");
+   renderDonut()}})}
+window.__donutReady=true;
+
 const I18N={
 "报告":"Report","昨天 · 历史报告":"Yesterday · Report","历史报告":"Report","连接与日志":"Connections & Logs","搜索连接":"Search connections","关闭连接":"Close connection","轮询":"Cycle","每30秒自动轮换居中维度":"Auto-cycle every 30s","当前流量":"Current","本次累计":"Session total","数据不足":"Not enough data","报告加载失败，请稍后重试":"Report failed, retry later","代理 / 直连":"Proxy / Direct","占全天":"of day","供应商排行":"Providers","节点 ≥1 MB 才计入使用数 · 未识别供应商不显示":"Nodes ≥1 MB counted · unknown providers hidden","规则与供应商":"Rules & Providers","规则集":"Rule Sets","搜索规则":"Search rules","搜索规则集":"Search rule sets","配置顺序":"Config order","命中次数":"Hits","更新全部":"Update all","没有匹配的规则":"No matching rules","没有匹配的规则集":"No matching rule sets","排序":"Sort","地区优先按目标 IP 判断；无 IP 时代理按节点名兜底、直连归中国大陆":"Region by target IP first; without IP, proxy falls back to node name, direct counts as China","已保存的密钥只显示占位符；换密钥时删掉占位符重新填写，只存本机数据目录":"Saved secret shown as dots; delete dots to replace","已保存时显示占位符；换密钥删掉占位符重填":"Dots = saved; delete to replace","Beacon 与 mihomo 在同一台设备填 http://127.0.0.1:9090（127.0.0.1 指本机）；不在同一台填 mihomo 所在设备的局域网地址，如 http://192.168.1.1:9090":"Same device: http://127.0.0.1:9090 · else use its LAN address","与 mihomo 同一台设备填 127.0.0.1（指本机）；不在同一台填 mihomo 所在设备的局域网地址":"Same device: 127.0.0.1 · else LAN address","与 mihomo 同一台设备填 127.0.0.1（127.0.0.1 指本机）；不在同一台填 mihomo 所在设备的局域网地址。":"Same device: 127.0.0.1 · else LAN address","没有密钥可留空":"Blank if none","连接地址":"Controller URL",
 "概览":"Overview","策略组":"Groups","节点":"Nodes","域名":"Domains","设备":"Devices","地区":"Regions","设置":"Settings",
@@ -6016,7 +6301,9 @@ const I18N={
 "点击切换历史/实时":"Toggle history/live","历史模式，点击切换实时":"History, tap for live","实时模式，点击切换历史":"Live, tap for history",
 "可用":"Up","总":"Total","点延迟测速":"Tap delay to test","点击测速":"Tap to test","点击看导图":"Tap for map",
 "天":"d ","小时":"h ","分":"m ","秒":"s","秒前":"s ago","分钟前":"m ago","小时前":"h ago","天前":"d ago","刚刚":"just now",
-"保存并测试":"Save & Test","关闭后手动刷新页面":"Manual refresh when off","切换栏目、下拉刷新时震动":"Tab & pull haptics","在页面顶部下拉刷新数据":"Pull at top to refresh","顶层卡片展开/收起动画":"Expand animation","打开页面时先显示的栏目":"First tab on open","打开页面时先进入实时或历史":"First mode on open","白天白色、夜间黑色，含顶部安全区":"White day · black night","活动：只看正在用的组。全部：直接看所有组。":"Groups tab: active or all","绿色 ≤ 绿阈值，黄 ≤ 黄阈值，超过为红；存路由器同步手机":"Green/yellow thresholds · synced","绿色 ≤ 绿阈值，黄 ≤ 黄阈值，超过为红；存路由器同步电脑":"Green/yellow thresholds · synced","橙色背景，或默认渐变":"Orange or default","蓝色背景，或默认渐变":"Blue or default","毛玻璃效果，40–100%":"Frosted glass, 40–100%","超期自动清理，1–365 天":"Auto-clean, 1–365 days","留空不修改，只存本机数据目录":"Blank = unchanged","恢复默认关键字":"Reset Keywords","节点地区关键字（兜底）":"Region Keywords","策略组 / 节点":"Groups / Nodes","主域名 / 设备":"Domains / Devices","左右交换":"Swap","上移":"Up","下移":"Down","取消":"Cancel","查询":"Query","开始":"Start","结束":"End","一":"Mon","二":"Tue","三":"Wed","四":"Thu","五":"Fri","六":"Sat","日":"Sun","年":"/","月":"","当前无连接":"No connections","暂无连接":"No connections","暂无数据":"No data","暂无域名数据":"No domain data","正在查询链路…":"Loading chain…","点击左侧供应商，右侧看全部节点与延迟":"Select a provider","按配置顺序 · 未命中的组也能点开选节点":"Config order","分类存路由器，电脑与手机同步。新建分类后勾选策略组加入，分类内按勾选顺序排；全部策略组弹窗右上角设置按钮也进这里。":"Categories sync via router.","新建后自动切到该分类，再批量勾选策略组":"Then select groups","实时策略组；节点排序/隐藏不可用对所有策略组生效，同步桌面与手机":"Live groups, sort & visibility","数据怎么采集":"How data is collected","筛选":"Filters","详情导图":"Detail Map","地区排行统计机制":"Region Logic","存储":"Storage","署名":"Credits","代理流量历史":"Proxy Traffic","自动清理":"Auto-clean","地图轮廓":"Map","已隐藏，再点选中项恢复":"hidden · tap to restore","还有":"+" ,"个域名":" domains","共":"Total","条规则":"rules","策略组分布":"Group Split","域名/IP 溯源":"Domain/IP Trace","切换":"Switch","加入分类":"Add to category","可批量勾选":"multi-select","正在保存分类":"Saving category","已新建分类":"Created","勾选下方策略组加入":"select groups below","分类保存失败，请再点一次新建分类":"Save failed, retry","正在保存…":"Saving…","已保存，":"Saved, ","共 ":"","个策略组":" groups","保存失败，请重新勾选":"Save failed, retry","行":"rows","超限自动清理":"auto-clean over cap","条 ·":"conns ·","条连接 ·":"conns ·"
+"保存并测试":"Save & Test","关闭后手动刷新页面":"Manual refresh when off","切换栏目、下拉刷新时震动":"Tab & pull haptics","在页面顶部下拉刷新数据":"Pull at top to refresh","顶层卡片展开/收起动画":"Expand animation","打开页面时先显示的栏目":"First tab on open","打开页面时先进入实时或历史":"First mode on open","白天白色、夜间黑色，含顶部安全区":"White day · black night","活动：只看正在用的组。全部：直接看所有组。":"Groups tab: active or all","绿色 ≤ 绿阈值，黄 ≤ 黄阈值，超过为红；存路由器同步手机":"Green/yellow thresholds · synced","绿色 ≤ 绿阈值，黄 ≤ 黄阈值，超过为红；存路由器同步电脑":"Green/yellow thresholds · synced","橙色背景，或默认渐变":"Orange or default","蓝色背景，或默认渐变":"Blue or default","毛玻璃效果，40–100%":"Frosted glass, 40–100%","超期自动清理，1–365 天":"Auto-clean, 1–365 days","留空不修改，只存本机数据目录":"Blank = unchanged","恢复默认关键字":"Reset Keywords","节点地区关键字（兜底）":"Region Keywords","策略组 / 节点":"Groups / Nodes","主域名 / 设备":"Domains / Devices","左右交换":"Swap","上移":"Up","下移":"Down","取消":"Cancel","查询":"Query","开始":"Start","结束":"End","一":"Mon","二":"Tue","三":"Wed","四":"Thu","五":"Fri","六":"Sat","日":"Sun","年":"/","月":"","当前无连接":"No connections","暂无连接":"No connections","暂无数据":"No data","暂无域名数据":"No domain data","正在查询链路…":"Loading chain…","点击左侧供应商，右侧看全部节点与延迟":"Select a provider","按配置顺序 · 未命中的组也能点开选节点":"Config order","分类存路由器，电脑与手机同步。新建分类后勾选策略组加入，分类内按勾选顺序排；全部策略组弹窗右上角设置按钮也进这里。":"Categories sync via router.","新建后自动切到该分类，再批量勾选策略组":"Then select groups","实时策略组；节点排序/隐藏不可用对所有策略组生效，同步桌面与手机":"Live groups, sort & visibility","数据怎么采集":"How data is collected","筛选":"Filters","详情导图":"Detail Map","地区排行统计机制":"Region Logic","存储":"Storage","署名":"Credits","代理流量历史":"Proxy Traffic","自动清理":"Auto-clean","地图轮廓":"Map","已隐藏，再点选中项恢复":"hidden · tap to restore","还有":"+" ,"个域名":" domains","共":"Total","条规则":"rules","策略组分布":"Group Split","域名/IP 溯源":"Domain/IP Trace","切换":"Switch","加入分类":"Add to category","可批量勾选":"multi-select","正在保存分类":"Saving category","已新建分类":"Created","勾选下方策略组加入":"select groups below","分类保存失败，请再点一次新建分类":"Save failed, retry","正在保存…":"Saving…","已保存，":"Saved, ","共 ":"","个策略组":" groups","保存失败，请重新勾选":"Save failed, retry","行":"rows","超限自动清理":"auto-clean over cap","条 ·":"conns ·","条连接 ·":"conns ·",
+"测速":"Speed Test","测速方式":"Test Mode","核心控制":"Core","面板控制":"Panel","测速地址":"Test URL","测速超时":"Timeout","毫秒":"ms","独立延迟测试":"Independent Test","组测试链接":"Group Test URLs","核心控制：用配置里的地址。面板控制：用下面填的地址。两端同步。":"Core: config URL. Panel: URL below. Synced.","面板控制时生效；核心控制无组地址时兜底":"Panel mode; fallback for core","每个策略组可用自己的测试链接，不借其它组结果":"Each group uses its own test URL","每行「策略组=地址」，独立测试开启时优先":"One per line: Group=URL","绿色 ≤ 绿阈值，黄 ≤ 黄阈值，超过为红；存路由器同步":"Green/yellow thresholds · synced","绿 ≤":"Green ≤","黄 ≤":"Yellow ≤",
+"流量占比":"Traffic Share","其他":"Other","新增":"New","概览 + 趋势":"Overview + Trend","策略组 + 节点":"Groups + Nodes","主域名 + 设备":"Domains + Devices","拖拽名称调整卡片顺序，开关控制显示，保存后生效。只影响网页端。":"Drag names to reorder; toggle to show/hide. Desktop only.","显示":"Show","数据保存路径":"Data Path","导出":"Export","恢复":"Restore","白天":"Day","夜间":"Night","导出数据":"Export","恢复数据":"Restore","保存失败":"Save failed","删除失败":"Delete failed","上传失败":"Upload failed","加载失败":"Load failed","切换失败":"Switch failed","切换节点":"Switch Node","修改":"Edit","供应商列表未获取":"No provider list","供应商已更新":"Providers updated","供应商更新失败":"Provider update failed","供应商测速完成":"Provider test done","未匹配供应商":"Unmatched","丹麦":"Denmark","乌克兰":"Ukraine","以色列":"Israel","俄罗斯":"Russia","保加利亚":"Bulgaria","冰岛":"Iceland","克罗地亚":"Croatia","再点收起":"Tap to collapse","暂无数据":"No data"
 };
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 function translateText(t){
